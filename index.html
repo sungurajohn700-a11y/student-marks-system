@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0a0a0f">
+    <title>IAA Smart Portal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="theme-charcoal-orange">
+
+    <!-- ================= AUTH SCREEN ================= -->
+    <div id="auth-screen" class="auth-container">
+        <div class="auth-bg">
+            <div class="orb orb-1"></div>
+            <div class="orb orb-2"></div>
+            <div class="orb orb-3"></div>
+            <div class="grid-pattern"></div>
+        </div>
+
+        <div class="auth-top">
+            <img src="logo.jpg" alt="IAA Logo" class="college-logo" id="auth-logo">
+            <button class="theme-toggle-btn" id="auth-theme-toggle" title="Toggle Theme">
+                <i class="fa-solid fa-moon"></i>
+            </button>
+        </div>
+
+        <div class="auth-title-area">
+            <h1>Login</h1>
+            <div class="title-underline"></div>
+        </div>
+
+        <div class="auth-card glass-dark">
+            <div class="auth-logo-banner">
+                <img src="logo.jpg" alt="IAA Logo" id="auth-banner-logo">
+                <div class="banner-text">
+                    <strong>IAA</strong>
+                    <span>Institute of Accountancy Arusha</span>
+                </div>
+            </div>
+
+            <!-- LOGIN -->
+            <div id="login-section">
+                <h3 class="welcome-back">Welcome back</h3>
+                <p class="sub-text">Enter your password</p>
+
+                <form id="login-form">
+                    <div class="login-user-card" id="user-card">
+                        <div class="user-avatar-circle" id="user-avatar-init">?</div>
+                        <div class="user-card-info">
+                            <strong id="user-card-name">Registration Number</strong>
+                            <span id="user-card-sub">Enter your Reg No. below</span>
+                        </div>
+                        <i class="fa-solid fa-shield-halved verified-badge"></i>
+                    </div>
+
+                    <div class="input-group">
+                        <label>Registration Number</label>
+                        <div class="input-icon">
+                            <i class="fa-solid fa-id-card"></i>
+                            <input type="text" id="login-username" placeholder="BCSe-01-001-2026" required autocomplete="off">
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label>Password</label>
+                        <div class="input-icon">
+                            <i class="fa-solid fa-lock"></i>
+                            <input type="password" id="login-password" placeholder="Enter Password" required>
+                            <i class="fa-solid fa-eye toggle-pwd" id="toggle-login-pwd"></i>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-login-glow">
+                        <span>Login</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </form>
+
+                <div class="auth-footer-link">
+                    <span>No account yet?</span>
+                    <a href="#" id="go-register">Create Account</a>
+                </div>
+            </div>
+
+            <!-- REGISTER -->
+            <div id="register-section" class="hidden">
+                <h3 class="welcome-back">Create Account</h3>
+                <p class="sub-text">Register with your official Reg Number</p>
+                <form id="register-form">
+                    <div class="input-group">
+                        <label>Registration Number</label>
+                        <div class="input-icon">
+                            <i class="fa-solid fa-id-card"></i>
+                            <input type="text" id="reg-username" placeholder="BCSe-01-001-2026" required autocomplete="off">
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>Password</label>
+                        <div class="input-icon">
+                            <i class="fa-solid fa-key"></i>
+                            <input type="password" id="reg-password" placeholder="Enter password" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-login-glow">
+                        <span>Register Now</span>
+                        <i class="fa-solid fa-user-plus"></i>
+                    </button>
+                    <button type="button" class="btn-ghost-dark" id="go-login">
+                        <i class="fa-solid fa-arrow-left"></i> Back to Login
+                    </button>
+                </form>
+            </div>
+
+            <!-- INVISIBLE ADMIN TRIGGER (dot ndogo sana kwenye kona) -->
+            <div class="admin-secret-trigger" id="admin-trigger" title=""></div>
+        </div>
+
+        <div class="auth-bottom-label">
+            <i class="fa-solid fa-lock"></i> <span>SECURE PORTAL</span>
+        </div>
+    </div>
+
+    <!-- ================= STUDENT APP ================= -->
+    <div id="student-app" class="app-container hidden">
+
+        <!-- Desktop Sidebar -->
+        <aside class="sidebar glass-dark" id="sidebar">
+            <div class="sidebar-header">
+                <div class="iaa-logo">
+                    <img src="logo.jpg" alt="IAA" class="sidebar-logo-img">
+                    <div><strong>IAA</strong><span>Portal</span></div>
+                </div>
+                <i class="fa-solid fa-xmark close-menu" id="close-menu"></i>
+            </div>
+            <nav class="nav-links">
+                <a href="#" class="nav-item active" data-target="home"><i class="fa-solid fa-house"></i> <span data-i18n="nav_home">Home</span></a>
+                <a href="#" class="nav-item" data-target="profile"><i class="fa-solid fa-user-circle"></i> <span data-i18n="nav_profile">Profile</span></a>
+                <a href="#" class="nav-item" data-target="results"><i class="fa-solid fa-graduation-cap"></i> <span data-i18n="nav_results">Results</span></a>
+                <a href="#" class="nav-item" data-target="payment"><i class="fa-solid fa-wallet"></i> <span data-i18n="nav_payment">Payment</span></a>
+                <a href="#" class="nav-item" data-target="settings"><i class="fa-solid fa-gear"></i> <span data-i18n="nav_settings">Settings</span></a>
+            </nav>
+            <div class="sidebar-footer">
+                <button id="logout-btn" class="btn-logout"><i class="fa-solid fa-power-off"></i> <span data-i18n="logout">Sign Out</span></button>
+            </div>
+        </aside>
+
+        <div class="overlay" id="overlay"></div>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Mobile App Header -->
+            <header class="mobile-app-header">
+                <div class="header-left">
+                    <span class="greeting-small" id="greeting-mobile">Good afternoon</span>
+                    <div class="header-name-row">
+                        <h2 id="mobile-username">Student</h2>
+                        <span class="beneficiary-badge">Student</span>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <img src="https://ui-avatars.com/api/?name=Student&background=ff5500&color=fff&size=128" id="mobile-avatar-top" class="mobile-top-avatar" alt="Profile">
+                    <button class="header-theme-btn" id="mobile-theme-toggle">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Desktop Top Bar -->
+            <header class="top-bar glass">
+                <div class="menu-trigger" id="menu-trigger"><i class="fa-solid fa-bars"></i></div>
+                <div class="top-search">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" placeholder="Search modules, fees...">
+                </div>
+                <div class="mobile-profile">
+                    <div class="live-clock" id="live-clock"></div>
+                    <img src="https://ui-avatars.com/api/?name=Student&background=ff5500&color=fff" id="top-avatar" alt="Profile">
+                    <span id="top-username">Student</span>
+                </div>
+            </header>
+
+            <!-- ===== HOME ===== -->
+            <section id="home" class="page-section active">
+
+                <!-- COLLEGE STATUS BANNER (JUU KABISA!) -->
+                <div id="college-status-banner" class="status-banner hidden">
+                    <div class="status-icon"><i class="fa-solid fa-bullhorn"></i></div>
+                    <div class="status-text">
+                        <strong id="college-status-title">College Status</strong>
+                        <span id="college-status-msg">Welcome to IAA Portal</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-right"></i>
+                </div>
+
+                <!-- Mobile Hero Card -->
+                <div class="hero-wallet-card">
+                    <div class="hero-top">
+                        <div>
+                            <span class="hero-label">Paid · Academic Year</span>
+                            <h3 class="hero-amount" id="hero-balance">TSh 0</h3>
+                            <p class="hero-sub" id="hero-sub">Fee summary from administration</p>
+                        </div>
+                        <div class="circular-progress" id="hero-ring">
+                            <svg viewBox="0 0 100 100">
+                                <circle class="ring-bg" cx="50" cy="50" r="42"></circle>
+                                <circle class="ring-fill" id="ring-fill" cx="50" cy="50" r="42"></circle>
+                            </svg>
+                            <div class="ring-text">
+                                <strong id="ring-percent">0%</strong>
+                                <span>paid</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="hero-stats-row">
+                        <div class="hero-stat">
+                            <span class="stat-bar stat-bar-orange"></span>
+                            <div>
+                                <strong id="hero-total">TSh 0</strong>
+                                <small>Total Fee</small>
+                            </div>
+                        </div>
+                        <div class="hero-stat">
+                            <span class="stat-bar stat-bar-amber"></span>
+                            <div>
+                                <strong id="hero-paid">TSh 0</strong>
+                                <small>Paid Out</small>
+                            </div>
+                        </div>
+                        <div class="hero-stat">
+                            <span class="stat-bar stat-bar-green"></span>
+                            <div>
+                                <strong id="hero-remain">TSh 0</strong>
+                                <small>Remaining</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Chips -->
+                <div class="quick-chips">
+                    <button class="chip active" data-target="home"><i class="fa-solid fa-house"></i> Home</button>
+                    <button class="chip" data-target="profile"><i class="fa-solid fa-id-badge"></i> Profile</button>
+                    <button class="chip" data-target="results"><i class="fa-solid fa-graduation-cap"></i> Results</button>
+                    <button class="chip" data-target="payment"><i class="fa-solid fa-wallet"></i> Fees</button>
+                    <button class="chip" data-target="settings"><i class="fa-solid fa-gear"></i> More</button>
+                </div>
+
+                <!-- Caught up / Profile banner -->
+                <div class="caught-up-card" data-target="profile">
+                    <div class="caught-icon"><i class="fa-solid fa-check"></i></div>
+                    <div class="caught-text">
+                        <strong id="profile-status-title">Complete your profile</strong>
+                        <span id="profile-status-sub">Add your details so admins can reach you</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-right"></i>
+                </div>
+
+                <!-- Profile Progress -->
+                <div class="card glass">
+                    <h3 class="card-title"><i class="fa-solid fa-user-check"></i> Profile Progress</h3>
+                    <div class="progress-wrapper">
+                        <div class="progress-label"><span>Profile Completion</span><span id="profile-progress-text">0%</span></div>
+                        <div class="progress-bar"><div class="progress-fill" id="profile-progress"></div></div>
+                    </div>
+                    <div class="welcome-mini">
+                        <img src="https://ui-avatars.com/api/?name=Student&background=ff5500&color=fff&size=200" class="banner-avatar" id="home-avatar" alt="Avatar">
+                        <div>
+                            <h3 id="student-fullname-home">Student</h3>
+                            <p id="student-programme-home">Complete your profile first.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Where your fee goes -->
+                <div class="card glass">
+                    <div class="card-head-row">
+                        <div>
+                            <h3 class="card-title" style="border:none; padding:0; margin:0;">Where your fees go</h3>
+                            <p class="sub-text" style="margin:4px 0 0; text-align:left;">Academic Year 2026/2027</p>
+                        </div>
+                        <i class="fa-solid fa-rotate-right" style="color:var(--primary);"></i>
+                    </div>
+                    <div class="fee-progress-item">
+                        <div class="fee-progress-icon" style="background:rgba(16,185,129,0.15); color:rgb(16,185,129);">
+                            <i class="fa-solid fa-utensils"></i>
+                        </div>
+                        <div class="fee-progress-info">
+                            <strong>Meals & Accommodation</strong>
+                            <div class="fee-mini-bar"><div class="fee-mini-fill" id="mini-bar-1"></div></div>
+                            <span id="mini-text-1">TSh 0 to come</span>
+                        </div>
+                    </div>
+                    <div class="fee-progress-item">
+                        <div class="fee-progress-icon" style="background:rgba(255,85,0,0.15); color:rgb(255,85,0);">
+                            <i class="fa-solid fa-graduation-cap"></i>
+                        </div>
+                        <div class="fee-progress-info">
+                            <strong>Tuition Fee</strong>
+                            <div class="fee-mini-bar"><div class="fee-mini-fill" id="mini-bar-2"></div></div>
+                            <span id="mini-text-2">TSh 0 to come</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Announcements -->
+                <div class="card glass">
+                    <h3 class="card-title"><i class="fa-solid fa-bullhorn"></i> <span data-i18n="announcements">Announcements</span></h3>
+                    <div id="announcements-box">
+                        <p class="empty-state">No announcements yet.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== PROFILE ===== -->
+            <section id="profile" class="page-section">
+                <h2 class="section-heading"><i class="fa-solid fa-user-circle"></i> <span data-i18n="nav_profile">Student Profile</span></h2>
+                <div class="profile-grid">
+                    <div class="card glass profile-card-main">
+                        <div class="profile-avatar-section">
+                            <img src="https://ui-avatars.com/api/?name=Student&background=ff5500&color=fff&size=250" id="profile-avatar-preview" alt="Profile Picture">
+                            <label for="avatar-upload" class="upload-btn"><i class="fa-solid fa-camera"></i> Change Photo</label>
+                            <input type="file" id="avatar-upload" accept="image/*" hidden>
+                        </div>
+                        <h3 id="profile-name-display">Your Name</h3>
+                        <p class="badge-role" id="profile-reg-display">Registration No.</p>
+                    </div>
+
+                    <div class="card glass profile-details-card">
+                        <h3 class="card-title"><i class="fa-solid fa-id-badge"></i> My Information</h3>
+                        <form id="profile-form">
+                            <div class="two-col">
+                                <div class="input-group">
+                                    <label>Full Name</label>
+                                    <input type="text" id="prof-name" placeholder="Your full name" required>
+                                </div>
+                                <div class="input-group">
+                                    <label>Email</label>
+                                    <input type="email" id="prof-email" placeholder="you@iaa.ac.tz">
+                                </div>
+                            </div>
+                            <div class="two-col">
+                                <div class="input-group">
+                                    <label>Programme</label>
+                                    <input type="text" id="prof-programme" placeholder="e.g. Cyber Security">
+                                </div>
+                                <div class="input-group">
+                                    <label>Level & Year</label>
+                                    <input type="text" id="prof-level" placeholder="e.g. NTA 7 - Year 2">
+                                </div>
+                            </div>
+                            <div class="two-col">
+                                <div class="input-group">
+                                    <label>Phone</label>
+                                    <input type="tel" id="prof-phone" placeholder="+255...">
+                                </div>
+                                <div class="input-group">
+                                    <label>Semester</label>
+                                    <input type="text" id="prof-sem" placeholder="e.g. Semester 1">
+                                </div>
+                            </div>
+                            <button type="submit" class="btn-primary"><i class="fa-solid fa-floppy-disk"></i> <span data-i18n="save">Save Profile</span></button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card glass" style="margin-top:20px;">
+                    <h3 class="card-title"><i class="fa-solid fa-lock"></i> Change Password</h3>
+                    <form id="password-form">
+                        <div class="two-col">
+                            <div class="input-group">
+                                <label>Old Password</label>
+                                <input type="password" id="old-pwd" required>
+                            </div>
+                            <div class="input-group">
+                                <label>New Password</label>
+                                <input type="password" id="new-pwd" required>
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <label>Retype Password</label>
+                            <input type="password" id="retype-pwd" required>
+                        </div>
+                        <button type="submit" class="btn-primary"><i class="fa-solid fa-key"></i> Update Password</button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- ===== RESULTS ===== -->
+            <section id="results" class="page-section">
+                <h2 class="section-heading"><i class="fa-solid fa-graduation-cap"></i> <span data-i18n="nav_results">Results & GPA</span></h2>
+                <div class="card glass">
+                    <h3 class="card-title"><i class="fa-solid fa-list-check"></i> Official Results</h3>
+                    <div id="results-container">
+                        <p class="empty-state">No results uploaded yet by Admin.</p>
+                    </div>
+                </div>
+                <div class="card glass">
+                    <h3 class="card-title"><i class="fa-solid fa-calculator"></i> GPA Calculator</h3>
+                    <div class="gpa-calc-row">
+                        <input type="text" id="gpa-module" placeholder="Module Name">
+                        <input type="number" id="gpa-credits" placeholder="Credits" min="1">
+                        <select id="gpa-grade">
+                            <option value="5">A</option>
+                            <option value="4">B+</option>
+                            <option value="3">B</option>
+                            <option value="2">C</option>
+                            <option value="1">D</option>
+                        </select>
+                        <button class="btn-secondary" id="add-gpa-row"><i class="fa-solid fa-plus"></i> Add</button>
+                    </div>
+                    <div id="gpa-list"></div>
+                    <button class="btn-primary" id="calc-gpa-btn"><i class="fa-solid fa-calculator"></i> Calculate GPA</button>
+                    <div class="result-box" id="gpa-result-box">GPA: <strong id="gpa-value">0.00</strong></div>
+                </div>
+            </section>
+
+            <!-- ===== PAYMENT ===== -->
+            <section id="payment" class="page-section">
+                <h2 class="section-heading"><i class="fa-solid fa-wallet"></i> <span data-i18n="nav_payment">Payment & Fees</span></h2>
+                <div class="card glass">
+                    <div id="payment-container">
+                        <p class="empty-state">No fee records uploaded yet by Admin.</p>
+                    </div>
+                </div>
+                <div class="card glass">
+                    <h3 class="card-title"><i class="fa-solid fa-calculator"></i> Fee Balance Calculator</h3>
+                    <div class="gpa-calc-row">
+                        <input type="number" id="fee-paid-input" placeholder="Amount Paid (TZS)">
+                        <button class="btn-primary" id="calc-fee-btn"><i class="fa-solid fa-calculator"></i> Calculate Balance</button>
+                    </div>
+                    <div class="result-box" id="fee-result-box">New Balance: <strong id="fee-balance-value">TZS 0</strong></div>
+                </div>
+            </section>
+
+            <!-- ===== SETTINGS ===== -->
+            <section id="settings" class="page-section">
+                <h2 class="section-heading"><i class="fa-solid fa-gear"></i> <span data-i18n="nav_settings">Settings</span></h2>
+                <div class="card glass">
+                    <h3 class="card-title"><i class="fa-solid fa-language"></i> Language / Lugha</h3>
+                    <div class="lang-buttons">
+                        <button class="btn-lang active" data-lang="en">English (EN)</button>
+                        <button class="btn-lang" data-lang="sw">Kiswahili (SW)</button>
+                    </div>
+                </div>
+                <div class="card glass">
+                    <h3 class="card-title"><i class="fa-solid fa-palette"></i> Theme & Appearance</h3>
+                    <div class="theme-options">
+                        <button class="theme-btn theme-charcoal-orange active" data-theme="theme-charcoal-orange">
+                            <span class="theme-swatch swatch-co"></span> Charcoal Orange
+                        </button>
+                        <button class="theme-btn theme-jet-amber" data-theme="theme-jet-amber">
+                            <span class="theme-swatch swatch-ja"></span> Jet Amber
+                        </button>
+                        <button class="theme-btn theme-cyber-teal" data-theme="theme-cyber-teal">
+                            <span class="theme-swatch swatch-ct"></span> Cyber Teal
+                        </button>
+                        <button class="theme-btn theme-royal-indigo" data-theme="theme-royal-indigo">
+                            <span class="theme-swatch swatch-ri"></span> Royal Indigo
+                        </button>
+                        <button class="theme-btn theme-emerald" data-theme="theme-emerald">
+                            <span class="theme-swatch swatch-em"></span> Emerald
+                        </button>
+                        <button class="theme-btn theme-crimson" data-theme="theme-crimson">
+                            <span class="theme-swatch swatch-cr"></span> Crimson
+                        </button>
+                    </div>
+                    <hr style="margin:20px 0; border:none; border-top:1px solid var(--border-color);">
+                    <div class="mode-toggle">
+                        <span><i class="fa-solid fa-moon"></i> Dark Mode</span>
+                        <label class="switch">
+                            <input type="checkbox" id="dark-mode-toggle" checked>
+                            <span class="slider round"></span>
+                        </label>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Mobile Bottom Nav (HESLB style) -->
+        <nav class="bottom-nav glass-dark">
+            <a href="#" class="bottom-nav-item active" data-target="home">
+                <i class="fa-solid fa-house"></i><span>Home</span>
+            </a>
+            <a href="#" class="bottom-nav-item" data-target="results">
+                <i class="fa-solid fa-graduation-cap"></i><span>Results</span>
+            </a>
+            <a href="#" class="bottom-nav-fab" data-target="profile">
+                <div class="fab-circle"><i class="fa-solid fa-fingerprint"></i></div>
+                <span>Profile</span>
+            </a>
+            <a href="#" class="bottom-nav-item" data-target="payment">
+                <i class="fa-solid fa-wallet"></i><span>Fees</span>
+            </a>
+            <a href="#" class="bottom-nav-item" data-target="settings">
+                <i class="fa-solid fa-gear"></i><span>Settings</span>
+            </a>
+        </nav>
+    </div>
+
+    <!-- ================= ADMIN MODAL ================= -->
+    <div id="admin-modal" class="modal hidden">
+        <div class="modal-content glass-dark admin-modal-content">
+            <span class="close-modal" id="close-admin-modal">&times;</span>
+            <h2><i class="fa-solid fa-user-secret"></i> Admin Chamber</h2>
+
+            <div id="admin-login-box">
+                <p class="sub-text">Restricted Access · Enter Secret Key</p>
+                <div class="input-group">
+                    <label>Admin Password</label>
+                    <div class="input-icon">
+                        <i class="fa-solid fa-shield"></i>
+                        <input type="password" id="admin-pass-input" placeholder="Enter secret password">
+                    </div>
+                </div>
+                <button class="btn-primary" id="admin-login-btn"><i class="fa-solid fa-unlock"></i> Unlock Chamber</button>
+            </div>
+
+            <div id="admin-workspace" class="hidden">
+                <!-- College Status -->
+                <div class="admin-box">
+                    <h4><i class="fa-solid fa-bullhorn"></i> 0. College Status Banner</h4>
+                    <input type="text" id="admin-college-title" placeholder="Title (e.g. Skukuu ya Chuo)" style="width:100%; padding:10px; margin-bottom:8px; border-radius:8px; border:1px solid var(--border-color); background:rgba(255,255,255,0.05); color:#fff;">
+                    <textarea id="admin-college-msg" placeholder="Message (e.g. Mapumziko ya Pasaka yanaanza 15/04/2027)" style="width:100%; padding:10px; margin-bottom:8px; border-radius:8px; border:1px solid var(--border-color); background:rgba(255,255,255,0.05); color:#fff;"></textarea>
+                    <button class="btn-secondary" id="admin-set-status-btn"><i class="fa-solid fa-bullhorn"></i> Set College Status (All Students)</button>
+                    <button class="btn-danger" id="admin-clear-status-btn" style="margin-top:8px;"><i class="fa-solid fa-xmark"></i> Clear Status</button>
+                </div>
+
+                <!-- Select Student -->
+                <div class="input-group" style="margin-top:15px;">
+                    <label>Select Student</label>
+                    <select id="admin-student-select" style="background:rgba(255,255,255,0.05); color:#fff;"></select>
+                </div>
+
+                <!-- Results -->
+                <div class="admin-box">
+                    <h4><i class="fa-solid fa-graduation-cap"></i> 1. Manage Results</h4>
+                    <input type="text" id="admin-module-name" placeholder="Module Name" style="width:100%; padding:10px; margin-bottom:8px; border-radius:8px; border:1px solid var(--border-color); background:rgba(255,255,255,0.05); color:#fff;">
+                    <input type="text" id="admin-module-grade" placeholder="Grade (A, B+, B, C)" style="width:100%; padding:10px; margin-bottom:8px; border-radius:8px; border:1px solid var(--border-color); background:rgba(255,255,255,0.05); color:#fff;">
+                    <input type="number" id="admin-module-credits" placeholder="Credits" style="width:100%; padding:10px; margin-bottom:8px; border-radius:8px; border:1px solid var(--border-color); background:rgba(255,255,255,0.05); color:#fff;">
+                    <button class="btn-secondary" id="admin-add-result-btn"><i class="fa-solid fa-plus"></i> Add Result</button>
+                    <button class="btn-danger" id="admin-delete-result-btn"><i class="fa-solid fa-trash"></i> Delete Last Result</button>
+                    <div id="admin-results-list" style="margin-top:10px;"></div>
+                </div>
+
+                <!-- Fee -->
+                <div class="admin-box">
+                    <h4><i class="fa-solid fa-wallet"></i> 2. Manage Fee Info</h4>
+                    <input type="number" id="admin-total-fee" placeholder="Total Fee (TZS)" style="width:100%; padding:10px; margin-bottom:8px; border-radius:8px; border:1px solid var(--border-color); background:rgba(255,255,255,0.05); color:#fff;">
+                    <input type="number" id="admin-paid-fee" placeholder="Paid Amount (TZS)" style="width:100%; padding:10px; margin-bottom:8px; border-radius:8px; border:1px solid var(--border-color); background:rgba(255,255,255,0.05); color:#fff;">
+                    <button class="btn-secondary" id="admin-add-payment-btn"><i class="fa-solid fa-save"></i> Update Fee</button>
+                </div>
+
+                <!-- Announcements -->
+                <div class="admin-box">
+                    <h4><i class="fa-solid fa-bullhorn"></i> 3. Announcements</h4>
+                    <textarea id="admin-announcement" placeholder="Write announcement..." style="width:100%; padding:10px; margin-bottom:8px; border-radius:8px; border:1px solid var(--border-color); background:rgba(255,255,255,0.05); color:#fff;"></textarea>
+                    <button class="btn-secondary" id="admin-add-announcement-btn"><i class="fa-solid fa-paper-plane"></i> Send to Student</button>
+                    <button class="btn-secondary" id="admin-global-announcement-btn" style="margin-top:8px;"><i class="fa-solid fa-globe"></i> Send to All Students</button>
+                    <button class="btn-danger" id="admin-delete-announcement-btn" style="margin-top:8px;"><i class="fa-solid fa-trash"></i> Clear This Student's Announcements</button>
+                </div>
+
+                <!-- Danger Zone -->
+                <div class="admin-box" style="border:2px solid rgba(239,68,68,0.4);">
+                    <h4 style="color:rgb(239,68,68);"><i class="fa-solid fa-triangle-exclamation"></i> Danger Zone</h4>
+                    <button class="btn-danger" id="admin-delete-student-btn"><i class="fa-solid fa-user-xmark"></i> Delete Selected Student</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
