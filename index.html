@@ -2,9 +2,13 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="theme-color" content="#0a0a0f">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>IAA Smart Portal</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="logo.jpg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -12,6 +16,15 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body class="theme-charcoal-orange">
+
+    <!-- ================= LOADING OVERLAY (LOGO SPINNER) ================= -->
+    <div id="loading-overlay" class="loading-overlay hidden">
+        <div class="loading-spinner">
+            <div class="spinner-ring"></div>
+            <img src="logo.jpg" alt="IAA" class="spinner-logo">
+        </div>
+        <p class="loading-text">Loading Portal...</p>
+    </div>
 
     <!-- ================= AUTH SCREEN ================= -->
     <div id="auth-screen" class="auth-container">
@@ -36,7 +49,7 @@
 
         <div class="auth-card glass-dark">
             <div class="auth-logo-banner">
-                <img src="logo.jpg" alt="IAA Logo" id="auth-banner-logo">
+                <img src="logo.jpg" alt="IAA Logo">
                 <div class="banner-text">
                     <strong>IAA</strong>
                     <span>Institute of Accountancy Arusha</span>
@@ -46,10 +59,10 @@
             <!-- LOGIN -->
             <div id="login-section">
                 <h3 class="welcome-back">Welcome back</h3>
-                <p class="sub-text">Enter your password</p>
+                <p class="sub-text">Enter your credentials below</p>
 
                 <form id="login-form">
-                    <div class="login-user-card" id="user-card">
+                    <div class="login-user-card">
                         <div class="user-avatar-circle" id="user-avatar-init">?</div>
                         <div class="user-card-info">
                             <strong id="user-card-name">Registration Number</strong>
@@ -116,8 +129,8 @@
                 </form>
             </div>
 
-            <!-- INVISIBLE ADMIN TRIGGER (dot ndogo sana kwenye kona) -->
-            <div class="admin-secret-trigger" id="admin-trigger" title=""></div>
+            <!-- INVISIBLE ADMIN TRIGGER -->
+            <div class="admin-secret-trigger" id="admin-trigger"></div>
         </div>
 
         <div class="auth-bottom-label">
@@ -138,14 +151,15 @@
                 <i class="fa-solid fa-xmark close-menu" id="close-menu"></i>
             </div>
             <nav class="nav-links">
-                <a href="#" class="nav-item active" data-target="home"><i class="fa-solid fa-house"></i> <span data-i18n="nav_home">Home</span></a>
-                <a href="#" class="nav-item" data-target="profile"><i class="fa-solid fa-user-circle"></i> <span data-i18n="nav_profile">Profile</span></a>
-                <a href="#" class="nav-item" data-target="results"><i class="fa-solid fa-graduation-cap"></i> <span data-i18n="nav_results">Results</span></a>
-                <a href="#" class="nav-item" data-target="payment"><i class="fa-solid fa-wallet"></i> <span data-i18n="nav_payment">Payment</span></a>
-                <a href="#" class="nav-item" data-target="settings"><i class="fa-solid fa-gear"></i> <span data-i18n="nav_settings">Settings</span></a>
+                <a href="#" class="nav-item active" data-target="home"><i class="fa-solid fa-house"></i> <span>Home</span></a>
+                <a href="#" class="nav-item" data-target="profile"><i class="fa-solid fa-user-circle"></i> <span>Profile</span></a>
+                <a href="#" class="nav-item" data-target="results"><i class="fa-solid fa-graduation-cap"></i> <span>Results</span></a>
+                <a href="#" class="nav-item" data-target="payment"><i class="fa-solid fa-wallet"></i> <span>Payment</span></a>
+                <a href="#" class="nav-item" data-target="number"><i class="fa-solid fa-id-card-clip"></i> <span>Exam Number</span></a>
+                <a href="#" class="nav-item" data-target="settings"><i class="fa-solid fa-gear"></i> <span>Settings</span></a>
             </nav>
             <div class="sidebar-footer">
-                <button id="logout-btn" class="btn-logout"><i class="fa-solid fa-power-off"></i> <span data-i18n="logout">Sign Out</span></button>
+                <button id="logout-btn" class="btn-logout"><i class="fa-solid fa-power-off"></i> <span>Sign Out</span></button>
             </div>
         </aside>
 
@@ -163,9 +177,12 @@
                     </div>
                 </div>
                 <div class="header-right">
-                    <img src="https://ui-avatars.com/api/?name=Student&background=ff5500&color=fff&size=128" id="mobile-avatar-top" class="mobile-top-avatar" alt="Profile">
-                    <button class="header-theme-btn" id="mobile-theme-toggle">
-                        <i class="fa-solid fa-moon"></i>
+                    <img src="logo.jpg" id="mobile-avatar-top" class="mobile-top-avatar" alt="Profile">
+                    <button class="header-theme-btn" id="mobile-theme-toggle" title="Theme">
+                        <i class="fa-solid fa-palette"></i>
+                    </button>
+                    <button class="header-theme-btn" id="mobile-logout-btn" title="Sign Out" style="color:rgb(239,68,68);">
+                        <i class="fa-solid fa-power-off"></i>
                     </button>
                 </div>
             </header>
@@ -179,7 +196,7 @@
                 </div>
                 <div class="mobile-profile">
                     <div class="live-clock" id="live-clock"></div>
-                    <img src="https://ui-avatars.com/api/?name=Student&background=ff5500&color=fff" id="top-avatar" alt="Profile">
+                    <img src="logo.jpg" id="top-avatar" alt="Profile">
                     <span id="top-username">Student</span>
                 </div>
             </header>
@@ -187,17 +204,16 @@
             <!-- ===== HOME ===== -->
             <section id="home" class="page-section active">
 
-                <!-- COLLEGE STATUS BANNER (JUU KABISA!) -->
+                <!-- College Status Banner -->
                 <div id="college-status-banner" class="status-banner hidden">
                     <div class="status-icon"><i class="fa-solid fa-bullhorn"></i></div>
                     <div class="status-text">
                         <strong id="college-status-title">College Status</strong>
                         <span id="college-status-msg">Welcome to IAA Portal</span>
                     </div>
-                    <i class="fa-solid fa-chevron-right"></i>
                 </div>
 
-                <!-- Mobile Hero Card -->
+                <!-- Hero Wallet Card -->
                 <div class="hero-wallet-card">
                     <div class="hero-top">
                         <div>
@@ -205,7 +221,7 @@
                             <h3 class="hero-amount" id="hero-balance">TSh 0</h3>
                             <p class="hero-sub" id="hero-sub">Fee summary from administration</p>
                         </div>
-                        <div class="circular-progress" id="hero-ring">
+                        <div class="circular-progress">
                             <svg viewBox="0 0 100 100">
                                 <circle class="ring-bg" cx="50" cy="50" r="42"></circle>
                                 <circle class="ring-fill" id="ring-fill" cx="50" cy="50" r="42"></circle>
@@ -220,24 +236,15 @@
                     <div class="hero-stats-row">
                         <div class="hero-stat">
                             <span class="stat-bar stat-bar-orange"></span>
-                            <div>
-                                <strong id="hero-total">TSh 0</strong>
-                                <small>Total Fee</small>
-                            </div>
+                            <div><strong id="hero-total">TSh 0</strong><small>Total Fee</small></div>
                         </div>
                         <div class="hero-stat">
                             <span class="stat-bar stat-bar-amber"></span>
-                            <div>
-                                <strong id="hero-paid">TSh 0</strong>
-                                <small>Paid Out</small>
-                            </div>
+                            <div><strong id="hero-paid">TSh 0</strong><small>Paid Out</small></div>
                         </div>
                         <div class="hero-stat">
                             <span class="stat-bar stat-bar-green"></span>
-                            <div>
-                                <strong id="hero-remain">TSh 0</strong>
-                                <small>Remaining</small>
-                            </div>
+                            <div><strong id="hero-remain">TSh 0</strong><small>Remaining</small></div>
                         </div>
                     </div>
                 </div>
@@ -248,20 +255,10 @@
                     <button class="chip" data-target="profile"><i class="fa-solid fa-id-badge"></i> Profile</button>
                     <button class="chip" data-target="results"><i class="fa-solid fa-graduation-cap"></i> Results</button>
                     <button class="chip" data-target="payment"><i class="fa-solid fa-wallet"></i> Fees</button>
-                    <button class="chip" data-target="settings"><i class="fa-solid fa-gear"></i> More</button>
+                    <button class="chip" data-target="number"><i class="fa-solid fa-id-card-clip"></i> Exam No.</button>
                 </div>
 
-                <!-- Caught up / Profile banner -->
-                <div class="caught-up-card" data-target="profile">
-                    <div class="caught-icon"><i class="fa-solid fa-check"></i></div>
-                    <div class="caught-text">
-                        <strong id="profile-status-title">Complete your profile</strong>
-                        <span id="profile-status-sub">Add your details so admins can reach you</span>
-                    </div>
-                    <i class="fa-solid fa-chevron-right"></i>
-                </div>
-
-                <!-- Profile Progress -->
+                <!-- Profile mini & Progress -->
                 <div class="card glass">
                     <h3 class="card-title"><i class="fa-solid fa-user-check"></i> Profile Progress</h3>
                     <div class="progress-wrapper">
@@ -269,7 +266,7 @@
                         <div class="progress-bar"><div class="progress-fill" id="profile-progress"></div></div>
                     </div>
                     <div class="welcome-mini">
-                        <img src="https://ui-avatars.com/api/?name=Student&background=ff5500&color=fff&size=200" class="banner-avatar" id="home-avatar" alt="Avatar">
+                        <img src="logo.jpg" class="banner-avatar" id="home-avatar" alt="Avatar">
                         <div>
                             <h3 id="student-fullname-home">Student</h3>
                             <p id="student-programme-home">Complete your profile first.</p>
@@ -277,40 +274,20 @@
                     </div>
                 </div>
 
-                <!-- Where your fee goes -->
+                <!-- Course Registration Section (Masomo) -->
                 <div class="card glass">
-                    <div class="card-head-row">
-                        <div>
-                            <h3 class="card-title" style="border:none; padding:0; margin:0;">Where your fees go</h3>
-                            <p class="sub-text" style="margin:4px 0 0; text-align:left;">Academic Year 2026/2027</p>
-                        </div>
-                        <i class="fa-solid fa-rotate-right" style="color:var(--primary);"></i>
+                    <h3 class="card-title"><i class="fa-solid fa-book-open"></i> My Semester Modules</h3>
+                    <div id="course-registration-box">
+                        <p class="empty-state">You have not registered modules yet.</p>
                     </div>
-                    <div class="fee-progress-item">
-                        <div class="fee-progress-icon" style="background:rgba(16,185,129,0.15); color:rgb(16,185,129);">
-                            <i class="fa-solid fa-utensils"></i>
-                        </div>
-                        <div class="fee-progress-info">
-                            <strong>Meals & Accommodation</strong>
-                            <div class="fee-mini-bar"><div class="fee-mini-fill" id="mini-bar-1"></div></div>
-                            <span id="mini-text-1">TSh 0 to come</span>
-                        </div>
-                    </div>
-                    <div class="fee-progress-item">
-                        <div class="fee-progress-icon" style="background:rgba(255,85,0,0.15); color:rgb(255,85,0);">
-                            <i class="fa-solid fa-graduation-cap"></i>
-                        </div>
-                        <div class="fee-progress-info">
-                            <strong>Tuition Fee</strong>
-                            <div class="fee-mini-bar"><div class="fee-mini-fill" id="mini-bar-2"></div></div>
-                            <span id="mini-text-2">TSh 0 to come</span>
-                        </div>
-                    </div>
+                    <button class="btn-primary" id="open-course-modal-btn" style="margin-top:12px;">
+                        <i class="fa-solid fa-plus"></i> Register Modules
+                    </button>
                 </div>
 
                 <!-- Announcements -->
                 <div class="card glass">
-                    <h3 class="card-title"><i class="fa-solid fa-bullhorn"></i> <span data-i18n="announcements">Announcements</span></h3>
+                    <h3 class="card-title"><i class="fa-solid fa-bullhorn"></i> Announcements</h3>
                     <div id="announcements-box">
                         <p class="empty-state">No announcements yet.</p>
                     </div>
@@ -319,11 +296,11 @@
 
             <!-- ===== PROFILE ===== -->
             <section id="profile" class="page-section">
-                <h2 class="section-heading"><i class="fa-solid fa-user-circle"></i> <span data-i18n="nav_profile">Student Profile</span></h2>
+                <h2 class="section-heading"><i class="fa-solid fa-user-circle"></i> Student Profile</h2>
                 <div class="profile-grid">
                     <div class="card glass profile-card-main">
                         <div class="profile-avatar-section">
-                            <img src="https://ui-avatars.com/api/?name=Student&background=ff5500&color=fff&size=250" id="profile-avatar-preview" alt="Profile Picture">
+                            <img src="logo.jpg" id="profile-avatar-preview" alt="Profile Picture">
                             <label for="avatar-upload" class="upload-btn"><i class="fa-solid fa-camera"></i> Change Photo</label>
                             <input type="file" id="avatar-upload" accept="image/*" hidden>
                         </div>
@@ -336,7 +313,7 @@
                         <form id="profile-form">
                             <div class="two-col">
                                 <div class="input-group">
-                                    <label>Full Name</label>
+                                    <label>Full Name (3 names → "John J. Mathew")</label>
                                     <input type="text" id="prof-name" placeholder="Your full name" required>
                                 </div>
                                 <div class="input-group">
@@ -346,7 +323,7 @@
                             </div>
                             <div class="two-col">
                                 <div class="input-group">
-                                    <label>Programme</label>
+                                    <label>Programme / Course</label>
                                     <input type="text" id="prof-programme" placeholder="e.g. Cyber Security">
                                 </div>
                                 <div class="input-group">
@@ -364,7 +341,7 @@
                                     <input type="text" id="prof-sem" placeholder="e.g. Semester 1">
                                 </div>
                             </div>
-                            <button type="submit" class="btn-primary"><i class="fa-solid fa-floppy-disk"></i> <span data-i18n="save">Save Profile</span></button>
+                            <button type="submit" class="btn-primary"><i class="fa-solid fa-floppy-disk"></i> Save Profile</button>
                         </form>
                     </div>
                 </div>
@@ -393,7 +370,7 @@
 
             <!-- ===== RESULTS ===== -->
             <section id="results" class="page-section">
-                <h2 class="section-heading"><i class="fa-solid fa-graduation-cap"></i> <span data-i18n="nav_results">Results & GPA</span></h2>
+                <h2 class="section-heading"><i class="fa-solid fa-graduation-cap"></i> Results & GPA</h2>
                 <div class="card glass">
                     <h3 class="card-title"><i class="fa-solid fa-list-check"></i> Official Results</h3>
                     <div id="results-container">
@@ -416,31 +393,51 @@
                     </div>
                     <div id="gpa-list"></div>
                     <button class="btn-primary" id="calc-gpa-btn"><i class="fa-solid fa-calculator"></i> Calculate GPA</button>
-                    <div class="result-box" id="gpa-result-box">GPA: <strong id="gpa-value">0.00</strong></div>
+                    <div class="result-box">GPA: <strong id="gpa-value">0.00</strong></div>
                 </div>
             </section>
 
             <!-- ===== PAYMENT ===== -->
             <section id="payment" class="page-section">
-                <h2 class="section-heading"><i class="fa-solid fa-wallet"></i> <span data-i18n="nav_payment">Payment & Fees</span></h2>
+                <h2 class="section-heading"><i class="fa-solid fa-wallet"></i> Payment & Fees</h2>
                 <div class="card glass">
                     <div id="payment-container">
                         <p class="empty-state">No fee records uploaded yet by Admin.</p>
                     </div>
                 </div>
+
+                <!-- Control Number Generator -->
+                <div class="card glass">
+                    <h3 class="card-title"><i class="fa-solid fa-hashtag"></i> Generate Control Number</h3>
+                    <div class="gpa-calc-row">
+                        <input type="number" id="control-amount" placeholder="Amount to pay (TZS)">
+                        <button class="btn-secondary" id="gen-control-btn"><i class="fa-solid fa-bolt"></i> Generate</button>
+                    </div>
+                    <div id="control-display" class="result-box hidden"></div>
+                </div>
+
+                <!-- Fee Calculator -->
                 <div class="card glass">
                     <h3 class="card-title"><i class="fa-solid fa-calculator"></i> Fee Balance Calculator</h3>
                     <div class="gpa-calc-row">
                         <input type="number" id="fee-paid-input" placeholder="Amount Paid (TZS)">
-                        <button class="btn-primary" id="calc-fee-btn"><i class="fa-solid fa-calculator"></i> Calculate Balance</button>
+                        <button class="btn-primary" id="calc-fee-btn"><i class="fa-solid fa-calculator"></i> Calculate</button>
                     </div>
-                    <div class="result-box" id="fee-result-box">New Balance: <strong id="fee-balance-value">TZS 0</strong></div>
+                    <div class="result-box">New Balance: <strong id="fee-balance-value">TZS 0</strong></div>
+                </div>
+            </section>
+
+            <!-- ===== EXAM NUMBER / PERMIT ===== -->
+            <section id="number" class="page-section">
+                <h2 class="section-heading"><i class="fa-solid fa-id-card-clip"></i> Exam Number / Permit</h2>
+                <div class="card glass" id="exam-permit-container">
+                    <p class="empty-state">Exam number will be generated once you pay at least 40% of fees.</p>
                 </div>
             </section>
 
             <!-- ===== SETTINGS ===== -->
             <section id="settings" class="page-section">
-                <h2 class="section-heading"><i class="fa-solid fa-gear"></i> <span data-i18n="nav_settings">Settings</span></h2>
+                <h2 class="section-heading"><i class="fa-solid fa-gear"></i> Settings</h2>
                 <div class="card glass">
                     <h3 class="card-title"><i class="fa-solid fa-language"></i> Language / Lugha</h3>
                     <div class="lang-buttons">
@@ -450,26 +447,9 @@
                 </div>
                 <div class="card glass">
                     <h3 class="card-title"><i class="fa-solid fa-palette"></i> Theme & Appearance</h3>
-                    <div class="theme-options">
-                        <button class="theme-btn theme-charcoal-orange active" data-theme="theme-charcoal-orange">
-                            <span class="theme-swatch swatch-co"></span> Charcoal Orange
-                        </button>
-                        <button class="theme-btn theme-jet-amber" data-theme="theme-jet-amber">
-                            <span class="theme-swatch swatch-ja"></span> Jet Amber
-                        </button>
-                        <button class="theme-btn theme-cyber-teal" data-theme="theme-cyber-teal">
-                            <span class="theme-swatch swatch-ct"></span> Cyber Teal
-                        </button>
-                        <button class="theme-btn theme-royal-indigo" data-theme="theme-royal-indigo">
-                            <span class="theme-swatch swatch-ri"></span> Royal Indigo
-                        </button>
-                        <button class="theme-btn theme-emerald" data-theme="theme-emerald">
-                            <span class="theme-swatch swatch-em"></span> Emerald
-                        </button>
-                        <button class="theme-btn theme-crimson" data-theme="theme-crimson">
-                            <span class="theme-swatch swatch-cr"></span> Crimson
-                        </button>
-                    </div>
+                    <button class="btn-primary" id="open-theme-modal-btn">
+                        <i class="fa-solid fa-swatchbook"></i> Chagua Rangi / Choose Theme
+                    </button>
                     <hr style="margin:20px 0; border:none; border-top:1px solid var(--border-color);">
                     <div class="mode-toggle">
                         <span><i class="fa-solid fa-moon"></i> Dark Mode</span>
@@ -479,10 +459,15 @@
                         </label>
                     </div>
                 </div>
+                <div class="card glass">
+                    <button class="btn-danger" id="settings-logout-btn">
+                        <i class="fa-solid fa-power-off"></i> Sign Out
+                    </button>
+                </div>
             </section>
         </main>
 
-        <!-- Mobile Bottom Nav (HESLB style) -->
+        <!-- Mobile Bottom Nav (HESLB style with Fees FAB) -->
         <nav class="bottom-nav glass-dark">
             <a href="#" class="bottom-nav-item active" data-target="home">
                 <i class="fa-solid fa-house"></i><span>Home</span>
@@ -490,17 +475,73 @@
             <a href="#" class="bottom-nav-item" data-target="results">
                 <i class="fa-solid fa-graduation-cap"></i><span>Results</span>
             </a>
-            <a href="#" class="bottom-nav-fab" data-target="profile">
-                <div class="fab-circle"><i class="fa-solid fa-fingerprint"></i></div>
-                <span>Profile</span>
+            <a href="#" class="bottom-nav-fab" data-target="payment">
+                <div class="fab-circle"><i class="fa-solid fa-wallet"></i></div>
+                <span>Fees</span>
             </a>
-            <a href="#" class="bottom-nav-item" data-target="payment">
-                <i class="fa-solid fa-wallet"></i><span>Fees</span>
+            <a href="#" class="bottom-nav-item" data-target="number">
+                <i class="fa-solid fa-id-card-clip"></i><span>Exam No.</span>
             </a>
             <a href="#" class="bottom-nav-item" data-target="settings">
                 <i class="fa-solid fa-gear"></i><span>Settings</span>
             </a>
         </nav>
+    </div>
+
+    <!-- ================= THEME MODAL ================= -->
+    <div id="theme-modal" class="modal hidden">
+        <div class="modal-content glass-dark" style="max-width:420px;">
+            <span class="close-modal" id="close-theme-modal">&times;</span>
+            <h2><i class="fa-solid fa-palette"></i> Choose Theme</h2>
+            <div class="theme-grid">
+                <button class="theme-card active" data-theme="theme-charcoal-orange">
+                    <div class="tc-preview tc-co"></div>
+                    <span>Charcoal Orange</span>
+                </button>
+                <button class="theme-card" data-theme="theme-jet-amber">
+                    <div class="tc-preview tc-ja"></div>
+                    <span>Jet Amber</span>
+                </button>
+                <button class="theme-card" data-theme="theme-cyber-teal">
+                    <div class="tc-preview tc-ct"></div>
+                    <span>Cyber Teal</span>
+                </button>
+                <button class="theme-card" data-theme="theme-royal-indigo">
+                    <div class="tc-preview tc-ri"></div>
+                    <span>Royal Indigo</span>
+                </button>
+                <button class="theme-card" data-theme="theme-emerald">
+                    <div class="tc-preview tc-em"></div>
+                    <span>Emerald</span>
+                </button>
+                <button class="theme-card" data-theme="theme-crimson">
+                    <div class="tc-preview tc-cr"></div>
+                    <span>Crimson</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= COURSE REGISTRATION MODAL ================= -->
+    <div id="course-modal" class="modal hidden">
+        <div class="modal-content glass-dark" style="max-width:460px;">
+            <span class="close-modal" id="close-course-modal">&times;</span>
+            <h2><i class="fa-solid fa-book-open"></i> Register Semester Modules</h2>
+            <p class="sub-text" style="text-align:left; margin-bottom:14px;">Select modules you are studying this semester:</p>
+            <div id="course-checkboxes" class="course-check-list">
+                <label><input type="checkbox" value="Foundations of Mathematical Analysis"> Foundations of Mathematical Analysis</label>
+                <label><input type="checkbox" value="Communication Networks"> Communication Networks</label>
+                <label><input type="checkbox" value="Web Technologies"> Web Technologies</label>
+                <label><input type="checkbox" value="Operating Systems Concepts"> Operating Systems Concepts</label>
+                <label><input type="checkbox" value="Software Design"> Software Design</label>
+                <label><input type="checkbox" value="Cyber Laws"> Cyber Laws</label>
+                <label><input type="checkbox" value="Probability and Statistics"> Probability and Statistics</label>
+                <label><input type="checkbox" value="Development Studies"> Development Studies</label>
+            </div>
+            <button class="btn-primary" id="submit-course-btn" style="margin-top:16px;">
+                <i class="fa-solid fa-paper-plane"></i> Send to Admin for Confirmation
+            </button>
+        </div>
     </div>
 
     <!-- ================= ADMIN MODAL ================= -->
@@ -527,7 +568,7 @@
                     <h4><i class="fa-solid fa-bullhorn"></i> 0. College Status Banner</h4>
                     <input type="text" id="admin-college-title" placeholder="Title (e.g. Skukuu ya Chuo)" style="width:100%; padding:10px; margin-bottom:8px; border-radius:8px; border:1px solid var(--border-color); background:rgba(255,255,255,0.05); color:#fff;">
                     <textarea id="admin-college-msg" placeholder="Message (e.g. Mapumziko ya Pasaka yanaanza 15/04/2027)" style="width:100%; padding:10px; margin-bottom:8px; border-radius:8px; border:1px solid var(--border-color); background:rgba(255,255,255,0.05); color:#fff;"></textarea>
-                    <button class="btn-secondary" id="admin-set-status-btn"><i class="fa-solid fa-bullhorn"></i> Set College Status (All Students)</button>
+                    <button class="btn-secondary" id="admin-set-status-btn"><i class="fa-solid fa-bullhorn"></i> Set Status</button>
                     <button class="btn-danger" id="admin-clear-status-btn" style="margin-top:8px;"><i class="fa-solid fa-xmark"></i> Clear Status</button>
                 </div>
 
@@ -537,9 +578,16 @@
                     <select id="admin-student-select" style="background:rgba(255,255,255,0.05); color:#fff;"></select>
                 </div>
 
+                <!-- Confirm Student Modules -->
+                <div class="admin-box">
+                    <h4><i class="fa-solid fa-book-open"></i> Confirm Student Modules</h4>
+                    <div id="admin-pending-modules" style="margin-bottom:10px;"></div>
+                    <button class="btn-secondary" id="admin-confirm-modules-btn"><i class="fa-solid fa-check"></i> Confirm & Send Back</button>
+                </div>
+
                 <!-- Results -->
                 <div class="admin-box">
-                    <h4><i class="fa-solid fa-graduation-cap"></i> 1. Manage Results</h4>
+                    <h4><i class="fa-solid fa-graduation-cap"></i> Manage Results</h4>
                     <input type="text" id="admin-module-name" placeholder="Module Name" style="width:100%; padding:10px; margin-bottom:8px; border-radius:8px; border:1px solid var(--border-color); background:rgba(255,255,255,0.05); color:#fff;">
                     <input type="text" id="admin-module-grade" placeholder="Grade (A, B+, B, C)" style="width:100%; padding:10px; margin-bottom:8px; border-radius:8px; border:1px solid var(--border-color); background:rgba(255,255,255,0.05); color:#fff;">
                     <input type="number" id="admin-module-credits" placeholder="Credits" style="width:100%; padding:10px; margin-bottom:8px; border-radius:8px; border:1px solid var(--border-color); background:rgba(255,255,255,0.05); color:#fff;">
@@ -550,7 +598,7 @@
 
                 <!-- Fee -->
                 <div class="admin-box">
-                    <h4><i class="fa-solid fa-wallet"></i> 2. Manage Fee Info</h4>
+                    <h4><i class="fa-solid fa-wallet"></i> Manage Fee Info</h4>
                     <input type="number" id="admin-total-fee" placeholder="Total Fee (TZS)" style="width:100%; padding:10px; margin-bottom:8px; border-radius:8px; border:1px solid var(--border-color); background:rgba(255,255,255,0.05); color:#fff;">
                     <input type="number" id="admin-paid-fee" placeholder="Paid Amount (TZS)" style="width:100%; padding:10px; margin-bottom:8px; border-radius:8px; border:1px solid var(--border-color); background:rgba(255,255,255,0.05); color:#fff;">
                     <button class="btn-secondary" id="admin-add-payment-btn"><i class="fa-solid fa-save"></i> Update Fee</button>
@@ -558,11 +606,11 @@
 
                 <!-- Announcements -->
                 <div class="admin-box">
-                    <h4><i class="fa-solid fa-bullhorn"></i> 3. Announcements</h4>
+                    <h4><i class="fa-solid fa-bullhorn"></i> Announcements</h4>
                     <textarea id="admin-announcement" placeholder="Write announcement..." style="width:100%; padding:10px; margin-bottom:8px; border-radius:8px; border:1px solid var(--border-color); background:rgba(255,255,255,0.05); color:#fff;"></textarea>
                     <button class="btn-secondary" id="admin-add-announcement-btn"><i class="fa-solid fa-paper-plane"></i> Send to Student</button>
-                    <button class="btn-secondary" id="admin-global-announcement-btn" style="margin-top:8px;"><i class="fa-solid fa-globe"></i> Send to All Students</button>
-                    <button class="btn-danger" id="admin-delete-announcement-btn" style="margin-top:8px;"><i class="fa-solid fa-trash"></i> Clear This Student's Announcements</button>
+                    <button class="btn-secondary" id="admin-global-announcement-btn" style="margin-top:8px;"><i class="fa-solid fa-globe"></i> Send to All</button>
+                    <button class="btn-danger" id="admin-delete-announcement-btn" style="margin-top:8px;"><i class="fa-solid fa-trash"></i> Clear Announcements</button>
                 </div>
 
                 <!-- Danger Zone -->

@@ -1,18 +1,47 @@
+// ================= HAPTIC VIBRATION (iPhone style) =================
+function vibrate(ms = 10) {
+    if (navigator.vibrate) navigator.vibrate(ms);
+}
+// Attach to all clicks & inputs
+document.addEventListener('click', (e) => {
+    if (e.target.tagName === 'BUTTON' || e.target.tagName === 'A' || e.target.classList.contains('chip') || e.target.classList.contains('nav-item')) {
+        vibrate(12);
+    }
+});
+document.addEventListener('input', (e) => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') {
+        vibrate(6);
+    }
+});
+
 // ================= DATABASE =================
 const DB = {
     getUsers: () => JSON.parse(localStorage.getItem('iaa_users') || '{}'),
-    saveUsers: (users) => localStorage.setItem('iaa_users', JSON.stringify(users)),
+    saveUsers: (u) => localStorage.setItem('iaa_users', JSON.stringify(u)),
     getCurrentUser: () => localStorage.getItem('iaa_current_user'),
-    setCurrentUser: (reg) => localStorage.setItem('iaa_current_user', reg),
+    setCurrentUser: (r) => localStorage.setItem('iaa_current_user', r),
     clearCurrentUser: () => localStorage.removeItem('iaa_current_user'),
     getCollegeStatus: () => JSON.parse(localStorage.getItem('iaa_college_status') || 'null'),
     setCollegeStatus: (s) => localStorage.setItem('iaa_college_status', JSON.stringify(s)),
     clearCollegeStatus: () => localStorage.removeItem('iaa_college_status')
 };
 
-// ⚠️ SIRI YAKO - Hakuna mtu anayeona hizi kwenye UI. Wewe tu unazijua!
-const DEFAULT_PASS = 'sungura@001';
 const ADMIN_PASS = 'admin@iaa2027';
+
+// ================= NAME FORMATTER =================
+// "John Joseph Mathew" -> "John J. Mathew"
+// "John Mathew" -> "John Mathew"
+function formatName(name) {
+    const parts = name.trim().split(/\s+/);
+    if (parts.length < 3) return name.trim();
+    const first = parts[0];
+    const middle = parts[1].charAt(0).toUpperCase() + '.';
+    const last = parts[parts.length - 1];
+    return `${first} ${middle} ${last}`;
+}
+function formatReg(reg) {
+    return reg.trim().toUpperCase(); // case-insensitive
+}
 
 // ================= TOAST =================
 function showToast(msg, type = 'success') {
@@ -27,47 +56,52 @@ function showToast(msg, type = 'success') {
     setTimeout(() => toast.classList.remove('show'), 3000);
 }
 
-// ================= LIVE CLOCK & GREETING =================
+// ================= LOADING OVERLAY =================
+function showLoading(callback) {
+    const overlay = document.getElementById('loading-overlay');
+    overlay.classList.remove('hidden');
+    setTimeout(() => {
+        overlay.classList.add('hidden');
+        if (callback) callback();
+    }, 1400);
+}
+
+// ================= LIVE CLOCK =================
 function updateClock() {
     const now = new Date();
     const timeStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
     const clockEl = document.getElementById('live-clock');
     if (clockEl) clockEl.innerHTML = `<i class="fa-solid fa-clock"></i> ${timeStr}`;
     const hour = now.getHours();
-    const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
-    const g1 = document.getElementById('greeting-mobile');
-    if (g1) g1.textContent = greeting;
+    const g = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+    const gm = document.getElementById('greeting-mobile');
+    if (gm) gm.textContent = g;
 }
 setInterval(updateClock, 1000);
 updateClock();
 
-// ================= ANIMATED COUNTER (Namba zinajiandika!) =================
-function animateValue(element, endValue, duration = 1200, prefix = 'TSh ') {
-    if (!element) return;
-    const startValue = 0;
+// ================= ANIMATED COUNTER =================
+function animateValue(el, end, duration = 1200, prefix = 'TSh ') {
+    if (!el) return;
     const startTime = performance.now();
-    function update(currentTime) {
-        const elapsed = currentTime - startTime;
-        const progress = Math.min(elapsed / duration, 1);
-        const eased = 1 - Math.pow(1 - progress, 3); // easeOutCubic
-        const current = Math.floor(startValue + (endValue - startValue) * eased);
-        element.textContent = prefix + current.toLocaleString();
+    function update(now) {
+        const progress = Math.min((now - startTime) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        el.textContent = prefix + Math.floor(end * eased).toLocaleString();
         if (progress < 1) requestAnimationFrame(update);
-        else element.textContent = prefix + endValue.toLocaleString();
+        else el.textContent = prefix + end.toLocaleString();
     }
     requestAnimationFrame(update);
 }
-function animatePlainNumber(element, endValue, decimals = 2) {
-    if (!element) return;
+function animatePlain(el, end, dec = 2) {
+    if (!el) return;
     const startTime = performance.now();
-    const duration = 1000;
-    function update(currentTime) {
-        const elapsed = currentTime - startTime;
-        const progress = Math.min(elapsed / duration, 1);
+    function update(now) {
+        const progress = Math.min((now - startTime) / 1000, 1);
         const eased = 1 - Math.pow(1 - progress, 3);
-        element.textContent = (endValue * eased).toFixed(decimals);
+        el.textContent = (end * eased).toFixed(dec);
         if (progress < 1) requestAnimationFrame(update);
-        else element.textContent = endValue.toFixed(decimals);
+        else el.textContent = end.toFixed(dec);
     }
     requestAnimationFrame(update);
 }
@@ -88,18 +122,22 @@ document.getElementById('go-login').addEventListener('click', () => {
     loginSection.classList.remove('hidden');
 });
 
+// REGISTER
 document.getElementById('register-form').addEventListener('submit', (e) => {
     e.preventDefault();
-    const reg = document.getElementById('reg-username').value.trim();
+    const reg = formatReg(document.getElementById('reg-username').value);
     const pwd = document.getElementById('reg-password').value;
     if (!reg || !pwd) return showToast('Fill all fields!', 'error');
-    if (pwd.length < 6) return showToast('Password must be at least 6 characters!', 'error');
+    if (pwd.length < 6) return showToast('Password must be at least 6 chars!', 'error');
     const users = DB.getUsers();
-    if (users[reg]) return showToast('Account already exists!', 'error');
+    // Case-insensitive check
+    const exists = Object.keys(users).some(k => k.toUpperCase() === reg);
+    if (exists) return showToast('Account already exists! Login instead.', 'error');
     users[reg] = {
         password: pwd,
         profile: { name: '', email: '', programme: '', level: '', phone: '', sem: '', avatar: '' },
-        results: [], fees: { total: 0, paid: 0 }, announcements: []
+        results: [], fees: { total: 0, paid: 0 }, announcements: [],
+        modules: [], confirmedModules: [], controlNumbers: []
     };
     DB.saveUsers(users);
     showToast('Account created! Login now.');
@@ -108,7 +146,7 @@ document.getElementById('register-form').addEventListener('submit', (e) => {
     document.getElementById('login-username').value = reg;
 });
 
-// Live user card update
+// Live user card
 document.getElementById('login-username').addEventListener('input', (e) => {
     const val = e.target.value.trim();
     const init = document.getElementById('user-avatar-init');
@@ -116,7 +154,7 @@ document.getElementById('login-username').addEventListener('input', (e) => {
     const subEl = document.getElementById('user-card-sub');
     if (val) {
         init.textContent = val.charAt(0).toUpperCase();
-        nameEl.textContent = val;
+        nameEl.textContent = formatReg(val);
         subEl.textContent = 'Registration Number entered';
     } else {
         init.textContent = '?';
@@ -125,26 +163,39 @@ document.getElementById('login-username').addEventListener('input', (e) => {
     }
 });
 
+// LOGIN with Loading Spinner
 document.getElementById('login-form').addEventListener('submit', (e) => {
     e.preventDefault();
-    const reg = document.getElementById('login-username').value.trim();
+    const regInput = formatReg(document.getElementById('login-username').value);
     const pwd = document.getElementById('login-password').value;
     const users = DB.getUsers();
-    if (!users[reg]) return showToast('Account not found! Register first.', 'error');
-    if (users[reg].password !== pwd) return showToast('Incorrect password!', 'error');
-    DB.setCurrentUser(reg);
-    authScreen.classList.add('hidden');
-    studentApp.classList.remove('hidden');
-    loadStudentData(reg);
-    showToast('Welcome back!');
+
+    // Case-insensitive lookup
+    const foundKey = Object.keys(users).find(k => k.toUpperCase() === regInput);
+    if (!foundKey) return showToast('Account not found! Register first.', 'error');
+    if (users[foundKey].password !== pwd) return showToast('Incorrect password!', 'error');
+
+    // Show loading spinner with logo
+    showLoading(() => {
+        DB.setCurrentUser(foundKey);
+        authScreen.classList.add('hidden');
+        studentApp.classList.remove('hidden');
+        loadStudentData(foundKey);
+        showToast('Welcome back!');
+    });
 });
 
-document.getElementById('logout-btn').addEventListener('click', () => {
+// LOGOUT (buttons zote 3)
+function doLogout() {
     DB.clearCurrentUser();
     studentApp.classList.add('hidden');
     authScreen.classList.remove('hidden');
     document.getElementById('login-password').value = '';
-});
+    vibrate(20);
+}
+document.getElementById('logout-btn').addEventListener('click', doLogout);
+document.getElementById('mobile-logout-btn').addEventListener('click', doLogout);
+document.getElementById('settings-logout-btn').addEventListener('click', doLogout);
 
 // ================= LOAD STUDENT DATA =================
 function loadStudentData(reg) {
@@ -152,12 +203,13 @@ function loadStudentData(reg) {
     const user = users[reg];
     if (!user) return;
     const p = user.profile;
+    const displayName = p.name ? formatName(p.name) : 'Student';
 
     // Mobile header
-    document.getElementById('mobile-username').textContent = p.name ? p.name.split(' ')[0] : 'Student';
+    document.getElementById('mobile-username').textContent = displayName.split(' ')[0];
 
     // Home
-    document.getElementById('student-fullname-home').textContent = p.name || 'Complete Your Profile';
+    document.getElementById('student-fullname-home').textContent = p.name ? formatName(p.name) : 'Complete Your Profile';
     document.getElementById('student-programme-home').textContent = p.programme ? `${p.programme} • ${p.level || ''} • ${p.sem || ''}` : 'Please fill in your details in Profile.';
     if (p.avatar) {
         document.getElementById('home-avatar').src = p.avatar;
@@ -165,7 +217,7 @@ function loadStudentData(reg) {
         document.getElementById('profile-avatar-preview').src = p.avatar;
         document.getElementById('mobile-avatar-top').src = p.avatar;
     }
-    document.getElementById('top-username').textContent = p.name ? p.name.split(' ')[0] : reg;
+    document.getElementById('top-username').textContent = displayName;
 
     // Profile progress
     const fields = ['name', 'email', 'programme', 'level', 'phone', 'sem', 'avatar'];
@@ -174,61 +226,32 @@ function loadStudentData(reg) {
     document.getElementById('profile-progress').style.width = percent + '%';
     document.getElementById('profile-progress-text').textContent = percent + '%';
 
-    // Caught-up card
-    const caughtTitle = document.getElementById('profile-status-title');
-    const caughtSub = document.getElementById('profile-status-sub');
-    if (percent === 100) {
-        caughtTitle.textContent = "You're all caught up!";
-        caughtSub.textContent = 'Your profile is complete';
-    } else {
-        caughtTitle.textContent = 'Complete your profile';
-        caughtSub.textContent = 'Add your details so admins can reach you';
-    }
-
     // Fee hero card
     const total = user.fees.total || 0;
     const paid = user.fees.paid || 0;
     const balance = total - paid;
     const paidPercent = total > 0 ? Math.min(100, Math.round((paid / total) * 100)) : 0;
 
-    // ANIMATED COUNTERS!
     animateValue(document.getElementById('hero-total'), total);
     animateValue(document.getElementById('hero-paid'), paid);
     animateValue(document.getElementById('hero-remain'), balance);
     animateValue(document.getElementById('hero-balance'), paid);
-    document.getElementById('hero-sub').textContent = total > 0 ? `${paidPercent}% of your TSh ${total.toLocaleString()}...` : 'Fee summary from administration';
-
-    // Ring
+    document.getElementById('hero-sub').textContent = total > 0 ? `${paidPercent}% of your TSh ${total.toLocaleString()}` : 'Fee summary from administration';
     document.getElementById('ring-percent').textContent = paidPercent + '%';
     const ring = document.getElementById('ring-fill');
-    const circumference = 264;
-    setTimeout(() => {
-        ring.style.strokeDashoffset = circumference - (circumference * paidPercent / 100);
-    }, 300);
+    setTimeout(() => { ring.style.strokeDashoffset = 264 - (264 * paidPercent / 100); }, 300);
 
-    // Fee mini bars
-    const mealsTarget = total * 0.4;
-    const tuitionTarget = total * 0.6;
-    setTimeout(() => {
-        document.getElementById('mini-bar-1').style.width = Math.min(100, (paid / mealsTarget) * 100) + '%';
-        document.getElementById('mini-bar-2').style.width = Math.min(100, (paid / tuitionTarget) * 100) + '%';
-    }, 500);
-    document.getElementById('mini-text-1').textContent = 'TSh ' + Math.max(0, mealsTarget - paid).toLocaleString() + ' to come';
-    document.getElementById('mini-text-2').textContent = 'TSh ' + Math.max(0, tuitionTarget - paid).toLocaleString() + ' to come';
-
-    // College status banner
+    // Status banner
     const status = DB.getCollegeStatus();
-    const statusBanner = document.getElementById('college-status-banner');
+    const sb = document.getElementById('college-status-banner');
     if (status) {
-        statusBanner.classList.remove('hidden');
+        sb.classList.remove('hidden');
         document.getElementById('college-status-title').textContent = status.title;
         document.getElementById('college-status-msg').textContent = status.msg;
-    } else {
-        statusBanner.classList.add('hidden');
-    }
+    } else sb.classList.add('hidden');
 
     // Profile page
-    document.getElementById('profile-name-display').textContent = p.name || 'Your Name';
+    document.getElementById('profile-name-display').textContent = p.name ? formatName(p.name) : 'Your Name';
     document.getElementById('profile-reg-display').textContent = reg;
     document.getElementById('prof-name').value = p.name || '';
     document.getElementById('prof-email').value = p.email || '';
@@ -237,17 +260,18 @@ function loadStudentData(reg) {
     document.getElementById('prof-phone').value = p.phone || '';
     document.getElementById('prof-sem').value = p.sem || '';
 
+    // Course Registration Modules
+    renderCourseModules(user);
+
     // Announcements
     const annBox = document.getElementById('announcements-box');
     if (user.announcements && user.announcements.length) {
         annBox.innerHTML = user.announcements.map(a =>
-            `<div class="gpa-row-item"><span><i class="fa-solid fa-bullhorn" style="color:var(--primary); margin-right:10px;"></i>${a}</span></div>`
+            `<div class="gpa-row-item"><span><i class="fa-solid fa-bullhorn" style="color:var(--primary); margin-right:8px;"></i>${a}</span></div>`
         ).join('');
-    } else {
-        annBox.innerHTML = '<p class="empty-state">No announcements yet.</p>';
-    }
+    } else annBox.innerHTML = '<p class="empty-state">No announcements yet.</p>';
 
-    // Results
+    // Results (includes confirmed modules with empty marks)
     const resBox = document.getElementById('results-container');
     if (user.results && user.results.length) {
         resBox.innerHTML = `
@@ -256,6 +280,17 @@ function loadStudentData(reg) {
                     <thead><tr><th>Module</th><th>Credits</th><th>Grade</th></tr></thead>
                     <tbody>
                         ${user.results.map(r => `<tr><td>${r.name}</td><td>${r.credits}</td><td><span class="grade-badge">${r.grade}</span></td></tr>`).join('')}
+                    </tbody>
+                </table>
+            </div>
+        `;
+    } else if (user.confirmedModules && user.confirmedModules.length) {
+        resBox.innerHTML = `
+            <div class="table-responsive">
+                <table class="custom-table">
+                    <thead><tr><th>Module (Coursework / Exam)</th><th>Marks</th></tr></thead>
+                    <tbody>
+                        ${user.confirmedModules.map(m => `<tr><td>${m}</td><td><span style="color:var(--text-muted);">— awaiting Admin —</span></td></tr>`).join('')}
                     </tbody>
                 </table>
             </div>
@@ -274,33 +309,102 @@ function loadStudentData(reg) {
                 <div class="stat-card"><div class="stat-icon icon-2"><i class="fa-solid fa-exclamation-circle"></i></div><div><h3 id="pay-balance">TZS 0</h3><p>Balance</p></div></div>
             </div>
         `;
-        // Animate payment counters when tab is opened
         setTimeout(() => {
-            const a = document.getElementById('pay-total');
-            const b = document.getElementById('pay-paid');
-            const c = document.getElementById('pay-balance');
-            if (a) { a.textContent = 'TZS ' + total.toLocaleString(); }
-            if (b) { b.textContent = 'TZS ' + paid.toLocaleString(); }
-            if (c) { c.textContent = 'TZS ' + balance.toLocaleString(); }
+            const a = document.getElementById('pay-total'), b = document.getElementById('pay-paid'), c = document.getElementById('pay-balance');
+            if (a) animateValue(a, total); if (b) animateValue(b, paid); if (c) animateValue(c, balance);
         }, 100);
+    } else payBox.innerHTML = '<p class="empty-state">No fee records uploaded yet by Admin.</p>';
+
+    // Exam Permit / Number
+    renderExamPermit(reg, user);
+}
+
+// ================= COURSE MODULES =================
+function renderCourseModules(user) {
+    const box = document.getElementById('course-registration-box');
+    if (user.modules && user.modules.length) {
+        const confirmed = user.confirmedModules || [];
+        box.innerHTML = user.modules.map(m =>
+            `<div class="course-module-badge">
+                <span>${confirmed.includes(m) ? '<i class="fa-solid fa-circle-check" style="color:var(--accent); margin-right:6px;"></i>' : '<i class="fa-regular fa-clock" style="color:var(--amber); margin-right:6px;"></i>'} ${m}</span>
+                <span style="font-size:11px; color:${confirmed.includes(m) ? 'var(--accent)' : 'var(--amber)'};">${confirmed.includes(m) ? 'Confirmed' : 'Pending'}</span>
+            </div>`
+        ).join('');
     } else {
-        payBox.innerHTML = '<p class="empty-state">No fee records uploaded yet by Admin.</p>';
+        box.innerHTML = '<p class="empty-state">You have not registered modules yet.</p>';
     }
 }
 
-// ================= GPA CALCULATOR =================
-const gradePoints = { 'A': 5, 'B+': 4, 'B': 3, 'C': 2, 'D': 1, 'F': 0 };
-function calculateGPAFromResults(results) {
-    if (!results || !results.length) return 0;
-    let totalPoints = 0, totalCredits = 0;
-    results.forEach(r => {
-        const gp = gradePoints[r.grade] || 0;
-        totalPoints += gp * r.credits;
-        totalCredits += r.credits;
-    });
-    return totalCredits ? totalPoints / totalCredits : 0;
+// Open course modal
+document.getElementById('open-course-modal-btn').addEventListener('click', () => {
+    document.getElementById('course-modal').classList.remove('hidden');
+});
+document.getElementById('close-course-modal').addEventListener('click', () => {
+    document.getElementById('course-modal').classList.add('hidden');
+});
+document.getElementById('submit-course-btn').addEventListener('click', () => {
+    const checked = Array.from(document.querySelectorAll('#course-checkboxes input:checked')).map(c => c.value);
+    if (!checked.length) return showToast('Select at least one module!', 'error');
+    const reg = DB.getCurrentUser();
+    const users = DB.getUsers();
+    users[reg].modules = checked;
+    DB.saveUsers(users);
+    document.getElementById('course-modal').classList.add('hidden');
+    loadStudentData(reg);
+    showToast('Modules sent to Admin for confirmation!');
+});
+
+// ================= EXAM PERMIT =================
+function renderExamPermit(reg, user) {
+    const box = document.getElementById('exam-permit-container');
+    const total = user.fees.total || 0;
+    const paid = user.fees.paid || 0;
+    const percent = total > 0 ? Math.round((paid / total) * 100) : 0;
+
+    if (percent < 40) {
+        box.innerHTML = `<p class="empty-state">Exam number will be generated once you pay at least 40% of fees. Currently: ${percent}%</p>`;
+        return;
+    }
+    const p = user.profile;
+    const isUE = percent >= 60; // 40% = Test only, 60%+ = UE
+    const examType = isUE ? 'UE EXAM NUMBER' : 'TEST NUMBER';
+    const venue = isUE ? 'Main Hall (IAA Arusha)' : 'Block B - Room 204';
+    const examNo = isUE ? `UE-${reg}-${Math.floor(1000 + Math.random()*9000)}` : `TST-${reg}-${Math.floor(1000 + Math.random()*9000)}`;
+    const displayName = p.name ? formatName(p.name).toUpperCase() : 'STUDENT NAME';
+    const photo = p.avatar || 'logo.jpg';
+
+    box.innerHTML = `
+        <div class="exam-permit">
+            <div class="permit-header">
+                <img src="logo.jpg" alt="IAA">
+                <div>
+                    <h3>INSTITUTE OF ACCOUNTANCY ARUSHA</h3>
+                    <p>Official Examination Permit · ${examType}</p>
+                </div>
+            </div>
+            <div class="permit-body">
+                <img src="${photo}" class="permit-photo" alt="Student">
+                <div class="permit-info">
+                    <h4>${displayName}</h4>
+                    <p>Reg No: <strong>${reg}</strong></p>
+                    <p>Programme: <strong>${p.programme || '—'}</strong></p>
+                    <p>Level: <strong>${p.level || '—'}</strong></p>
+                    <p>Exam No: <strong style="color:var(--primary);">${examNo}</strong></p>
+                    <p>Venue: <strong>${venue}</strong></p>
+                </div>
+            </div>
+            <div class="permit-footer">
+                <div class="permit-seal"><i class="fa-solid fa-stamp"></i> IAA OFFICIAL</div>
+                <button class="btn-primary" style="width:auto; padding:9px 16px; font-size:12px;" onclick="window.print()">
+                    <i class="fa-solid fa-download"></i> Download / Print
+                </button>
+            </div>
+        </div>
+    `;
 }
 
+// ================= GPA & FEE CALCULATORS =================
+const gradePoints = { 'A': 5, 'B+': 4, 'B': 3, 'C': 2, 'D': 1, 'F': 0 };
 let gpaRows = [];
 document.getElementById('add-gpa-row').addEventListener('click', () => {
     const name = document.getElementById('gpa-module').value.trim();
@@ -312,38 +416,44 @@ document.getElementById('add-gpa-row').addEventListener('click', () => {
     document.getElementById('gpa-module').value = '';
     document.getElementById('gpa-credits').value = '';
 });
-
 function renderGpaRows() {
-    const list = document.getElementById('gpa-list');
-    list.innerHTML = gpaRows.map((r, i) =>
-        `<div class="gpa-row-item"><span>${r.name} (${r.credits} cr, ${r.grade})</span><button onclick="removeGpaRow(${i})" style="background:none;border:none;color:var(--danger);cursor:pointer;font-size:16px;"><i class="fa-solid fa-trash"></i></button></div>`
+    document.getElementById('gpa-list').innerHTML = gpaRows.map((r, i) =>
+        `<div class="gpa-row-item"><span>${r.name} (${r.credits} cr, ${r.grade})</span><button onclick="removeGpaRow(${i})" style="background:none;border:none;color:var(--danger);font-size:15px;"><i class="fa-solid fa-trash"></i></button></div>`
     ).join('');
 }
 window.removeGpaRow = function(i) { gpaRows.splice(i, 1); renderGpaRows(); };
-
 document.getElementById('calc-gpa-btn').addEventListener('click', () => {
-    if (!gpaRows.length) return showToast('Add at least one module first!', 'error');
-    let totalPoints = 0, totalCredits = 0;
-    gpaRows.forEach(r => {
-        const gp = parseInt(r.grade);
-        totalPoints += gp * r.credits;
-        totalCredits += r.credits;
-    });
-    const gpa = totalCredits ? totalPoints / totalCredits : 0;
-    animatePlainNumber(document.getElementById('gpa-value'), gpa, 2);
+    if (!gpaRows.length) return showToast('Add at least one module!', 'error');
+    let tp = 0, tc = 0;
+    gpaRows.forEach(r => { tp += parseInt(r.grade) * r.credits; tc += r.credits; });
+    animatePlain(document.getElementById('gpa-value'), tc ? tp / tc : 0, 2);
     showToast('GPA calculated!');
 });
-
-// ================= FEE CALCULATOR =================
 document.getElementById('calc-fee-btn').addEventListener('click', () => {
     const reg = DB.getCurrentUser();
-    const users = DB.getUsers();
-    const user = users[reg];
+    const user = DB.getUsers()[reg];
     if (!user.fees || !user.fees.total) return showToast('No fee info yet!', 'error');
     const newPaid = parseFloat(document.getElementById('fee-paid-input').value) || 0;
-    const newBalance = user.fees.total - (user.fees.paid + newPaid);
-    animateValue(document.getElementById('fee-balance-value'), newBalance, 1000, 'TZS ');
+    const newBal = user.fees.total - (user.fees.paid + newPaid);
+    animateValue(document.getElementById('fee-balance-value'), newBal, 1000, 'TZS ');
     showToast('Balance calculated!');
+});
+
+// Control Number Generator
+document.getElementById('gen-control-btn').addEventListener('click', () => {
+    const amt = parseFloat(document.getElementById('control-amount').value);
+    if (!amt || amt < 1000) return showToast('Enter valid amount (min TZS 1,000)', 'error');
+    const reg = DB.getCurrentUser();
+    const today = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+    const ctrl = `IAA-${today}-${Math.floor(100000 + Math.random() * 900000)}`;
+    const box = document.getElementById('control-display');
+    box.classList.remove('hidden');
+    box.innerHTML = `Control Number: <strong style="font-size:18px;">${ctrl}</strong><br><small style="color:var(--text-dim);">Amount: TZS ${amt.toLocaleString()} · Valid Today</small>`;
+    const users = DB.getUsers();
+    if (!users[reg].controlNumbers) users[reg].controlNumbers = [];
+    users[reg].controlNumbers.push({ ctrl, amt, date: today });
+    DB.saveUsers(users);
+    showToast('Control Number generated!');
 });
 
 // ================= PROFILE UPDATE =================
@@ -364,7 +474,6 @@ document.getElementById('profile-form').addEventListener('submit', (e) => {
     loadStudentData(reg);
     showToast('Profile updated!');
 });
-
 document.getElementById('avatar-upload').addEventListener('change', (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -379,7 +488,6 @@ document.getElementById('avatar-upload').addEventListener('change', (e) => {
     };
     reader.readAsDataURL(file);
 });
-
 document.getElementById('password-form').addEventListener('submit', (e) => {
     e.preventDefault();
     const reg = DB.getCurrentUser();
@@ -388,51 +496,28 @@ document.getElementById('password-form').addEventListener('submit', (e) => {
     const oldP = document.getElementById('old-pwd').value;
     const newP = document.getElementById('new-pwd').value;
     const retP = document.getElementById('retype-pwd').value;
-    if (user.password !== oldP) return showToast('Old password is wrong!', 'error');
+    if (user.password !== oldP) return showToast('Old password wrong!', 'error');
     if (newP !== retP) return showToast('Passwords do not match!', 'error');
-    if (newP.length < 6) return showToast('Password must be at least 6 chars!', 'error');
+    if (newP.length < 6) return showToast('Min 6 characters!', 'error');
     user.password = newP;
     DB.saveUsers(users);
-    showToast('Password changed successfully!');
+    showToast('Password changed!');
     document.getElementById('password-form').reset();
 });
 
 // ================= ADMIN =================
 const adminModal = document.getElementById('admin-modal');
-const adminTrigger = document.getElementById('admin-trigger');
-
-// Trigger ya siri: bonyeza mara 5 kwenye logo au kona ya chini kulia
 let clickCount = 0;
-const logoTarget = document.getElementById('auth-logo');
-if (logoTarget) {
-    logoTarget.addEventListener('click', () => {
-        clickCount++;
-        if (clickCount === 5) {
-            adminModal.classList.remove('hidden');
-            clickCount = 0;
-        }
-        setTimeout(() => { clickCount = 0; }, 1500);
-    });
-}
-if (adminTrigger) {
-    adminTrigger.addEventListener('click', () => adminModal.classList.remove('hidden'));
-    // Pia bonyeza 3 mara kwenye kona
-    let cornerCount = 0;
-    adminTrigger.addEventListener('click', () => {
-        cornerCount++;
-        if (cornerCount === 3) {
-            adminModal.classList.remove('hidden');
-            cornerCount = 0;
-        }
-        setTimeout(() => { cornerCount = 0; }, 1000);
-    });
-}
-
+document.getElementById('auth-logo').addEventListener('click', () => {
+    clickCount++;
+    if (clickCount === 5) { adminModal.classList.remove('hidden'); clickCount = 0; }
+    setTimeout(() => { clickCount = 0; }, 1500);
+});
+document.getElementById('admin-trigger').addEventListener('click', () => adminModal.classList.remove('hidden'));
 document.getElementById('close-admin-modal').addEventListener('click', () => adminModal.classList.add('hidden'));
 
 document.getElementById('admin-login-btn').addEventListener('click', () => {
-    const pass = document.getElementById('admin-pass-input').value;
-    if (pass !== ADMIN_PASS) return showToast('Wrong Admin Password!', 'error');
+    if (document.getElementById('admin-pass-input').value !== ADMIN_PASS) return showToast('Wrong Admin Password!', 'error');
     document.getElementById('admin-login-box').classList.add('hidden');
     document.getElementById('admin-workspace').classList.remove('hidden');
     populateAdminStudents();
@@ -443,9 +528,34 @@ function populateAdminStudents() {
     const select = document.getElementById('admin-student-select');
     const keys = Object.keys(users);
     select.innerHTML = keys.length
-        ? keys.map(r => `<option value="${r}">${r} ${users[r].profile.name ? '- ' + users[r].profile.name : ''}</option>`).join('')
-        : '<option value="">No students registered yet</option>';
+        ? keys.map(r => `<option value="${r}">${r} ${users[r].profile.name ? '- ' + formatName(users[r].profile.name) : ''}</option>`).join('')
+        : '<option value="">No students yet</option>';
+    const first = select.value;
+    if (first) renderAdminPendingModules(first);
 }
+document.getElementById('admin-student-select').addEventListener('change', (e) => {
+    renderAdminPendingModules(e.target.value);
+    renderAdminResultsList(e.target.value);
+});
+
+function renderAdminPendingModules(reg) {
+    const users = DB.getUsers();
+    const box = document.getElementById('admin-pending-modules');
+    if (!users[reg] || !users[reg].modules || !users[reg].modules.length) {
+        box.innerHTML = '<p class="empty-state">No modules submitted by student.</p>';
+        return;
+    }
+    box.innerHTML = users[reg].modules.map(m => `<div class="course-module-badge"><span>${m}</span></div>`).join('');
+}
+document.getElementById('admin-confirm-modules-btn').addEventListener('click', () => {
+    const reg = document.getElementById('admin-student-select').value;
+    const users = DB.getUsers();
+    if (!users[reg] || !users[reg].modules.length) return showToast('No modules to confirm!', 'error');
+    users[reg].confirmedModules = [...users[reg].modules];
+    DB.saveUsers(users);
+    showToast('Modules confirmed and sent to student!');
+    renderAdminPendingModules(reg);
+});
 
 // College Status
 document.getElementById('admin-set-status-btn').addEventListener('click', () => {
@@ -453,29 +563,28 @@ document.getElementById('admin-set-status-btn').addEventListener('click', () => 
     const msg = document.getElementById('admin-college-msg').value.trim();
     if (!title || !msg) return showToast('Fill title & message!', 'error');
     DB.setCollegeStatus({ title, msg });
-    showToast('College Status set for all students!');
+    showToast('Status set for all students!');
 });
 document.getElementById('admin-clear-status-btn').addEventListener('click', () => {
     DB.clearCollegeStatus();
     document.getElementById('admin-college-title').value = '';
     document.getElementById('admin-college-msg').value = '';
-    showToast('College Status cleared!', 'info');
+    showToast('Status cleared!', 'info');
 });
 
-// Admin Add Result
+// Results
 document.getElementById('admin-add-result-btn').addEventListener('click', () => {
     const reg = document.getElementById('admin-student-select').value;
     const name = document.getElementById('admin-module-name').value.trim();
     const grade = document.getElementById('admin-module-grade').value.trim().toUpperCase();
     const credits = parseFloat(document.getElementById('admin-module-credits').value);
-    if (!reg || !name || !grade || !credits) return showToast('Fill all result fields!', 'error');
+    if (!reg || !name || !grade || !credits) return showToast('Fill all fields!', 'error');
     const users = DB.getUsers();
     users[reg].results.push({ name, grade, credits });
     DB.saveUsers(users);
     showToast(`Result added for ${reg}`);
     renderAdminResultsList(reg);
 });
-
 document.getElementById('admin-delete-result-btn').addEventListener('click', () => {
     const reg = document.getElementById('admin-student-select').value;
     const users = DB.getUsers();
@@ -485,13 +594,12 @@ document.getElementById('admin-delete-result-btn').addEventListener('click', () 
     showToast('Last result deleted!', 'error');
     renderAdminResultsList(reg);
 });
-
 function renderAdminResultsList(reg) {
     const users = DB.getUsers();
     const box = document.getElementById('admin-results-list');
     if (!users[reg] || !users[reg].results.length) { box.innerHTML = ''; return; }
     box.innerHTML = users[reg].results.map((r, i) =>
-        `<div class="gpa-row-item"><span>${r.name} (${r.credits} cr) - ${r.grade}</span><button onclick="adminDelResult('${reg}',${i})" style="background:none;border:none;color:var(--danger);cursor:pointer;font-size:16px;"><i class="fa-solid fa-trash"></i></button></div>`
+        `<div class="gpa-row-item"><span>${r.name} (${r.credits} cr) - ${r.grade}</span><button onclick="adminDelResult('${reg}',${i})" style="background:none;border:none;color:var(--danger);font-size:15px;"><i class="fa-solid fa-trash"></i></button></div>`
     ).join('');
 }
 window.adminDelResult = function(reg, i) {
@@ -502,6 +610,7 @@ window.adminDelResult = function(reg, i) {
     showToast('Result deleted!', 'error');
 };
 
+// Fee
 document.getElementById('admin-add-payment-btn').addEventListener('click', () => {
     const reg = document.getElementById('admin-student-select').value;
     const total = parseFloat(document.getElementById('admin-total-fee').value);
@@ -513,6 +622,7 @@ document.getElementById('admin-add-payment-btn').addEventListener('click', () =>
     showToast(`Fee updated for ${reg}`);
 });
 
+// Announcements
 document.getElementById('admin-add-announcement-btn').addEventListener('click', () => {
     const reg = document.getElementById('admin-student-select').value;
     const msg = document.getElementById('admin-announcement').value.trim();
@@ -520,42 +630,39 @@ document.getElementById('admin-add-announcement-btn').addEventListener('click', 
     const users = DB.getUsers();
     users[reg].announcements.push(msg);
     DB.saveUsers(users);
-    showToast(`Announcement sent to ${reg}`);
+    showToast(`Sent to ${reg}`);
     document.getElementById('admin-announcement').value = '';
 });
-
 document.getElementById('admin-global-announcement-btn').addEventListener('click', () => {
     const msg = document.getElementById('admin-announcement').value.trim();
     if (!msg) return showToast('Write announcement!', 'error');
     const users = DB.getUsers();
-    Object.keys(users).forEach(reg => users[reg].announcements.push(msg));
+    Object.keys(users).forEach(r => users[r].announcements.push(msg));
     DB.saveUsers(users);
-    showToast('Announcement sent to ALL students!');
+    showToast('Sent to ALL students!');
     document.getElementById('admin-announcement').value = '';
 });
-
 document.getElementById('admin-delete-announcement-btn').addEventListener('click', () => {
     const reg = document.getElementById('admin-student-select').value;
     const users = DB.getUsers();
     if (!users[reg]) return;
     users[reg].announcements = [];
     DB.saveUsers(users);
-    showToast('Announcements cleared!', 'error');
+    showToast('Cleared!', 'error');
 });
-
 document.getElementById('admin-delete-student-btn').addEventListener('click', () => {
     const reg = document.getElementById('admin-student-select').value;
-    if (!reg) return showToast('Select a student!', 'error');
-    if (!confirm(`Delete student ${reg}? This cannot be undone!`)) return;
+    if (!reg) return showToast('Select student!', 'error');
+    if (!confirm(`Delete ${reg}?`)) return;
     const users = DB.getUsers();
     delete users[reg];
     DB.saveUsers(users);
     populateAdminStudents();
-    showToast(`Student ${reg} deleted!`, 'error');
+    showToast(`Deleted ${reg}!`, 'error');
 });
 
 // ================= NAVIGATION =================
-document.querySelectorAll('.nav-item, .bottom-nav-item, .bottom-nav-fab, .chip, .caught-up-card').forEach(item => {
+document.querySelectorAll('.nav-item, .bottom-nav-item, .bottom-nav-fab, .chip').forEach(item => {
     item.addEventListener('click', (e) => {
         const target = item.getAttribute('data-target');
         if (!target) return;
@@ -567,23 +674,7 @@ document.querySelectorAll('.nav-item, .bottom-nav-item, .bottom-nav-fab, .chip, 
         document.getElementById('sidebar').classList.remove('open');
         document.getElementById('overlay').classList.remove('show');
         window.scrollTo({ top: 0, behavior: 'smooth' });
-
-        // Re-trigger counter animations for payment tab
-        const reg = DB.getCurrentUser();
-        if (target === 'payment' && reg) {
-            const users = DB.getUsers();
-            const user = users[reg];
-            if (user.fees && user.fees.total > 0) {
-                setTimeout(() => {
-                    const a = document.getElementById('pay-total');
-                    const b = document.getElementById('pay-paid');
-                    const c = document.getElementById('pay-balance');
-                    if (a) animateValue(a, user.fees.total);
-                    if (b) animateValue(b, user.fees.paid);
-                    if (c) animateValue(c, user.fees.total - user.fees.paid);
-                }, 100);
-            }
-        }
+        vibrate(12);
     });
 });
 
@@ -599,38 +690,34 @@ document.getElementById('overlay').addEventListener('click', () => {
     document.getElementById('sidebar').classList.remove('open');
     document.getElementById('overlay').classList.remove('show');
 });
-
 document.getElementById('toggle-login-pwd').addEventListener('click', function() {
     const p = document.getElementById('login-password');
     if (p.type === 'password') { p.type = 'text'; this.classList.replace('fa-eye', 'fa-eye-slash'); }
     else { p.type = 'password'; this.classList.replace('fa-eye-slash', 'fa-eye'); }
 });
 
-// ================= THEME & DARK MODE =================
-function applyTheme(theme) {
-    document.body.className = theme;
-    if (!document.getElementById('dark-mode-toggle').checked) document.body.classList.add('light-mode');
-    localStorage.setItem('iaa_theme', theme);
-    showToast('Theme changed!', 'info');
-}
-document.querySelectorAll('.theme-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-        applyTheme(btn.getAttribute('data-theme'));
-        document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
+// ================= THEME MODAL =================
+const themeModal = document.getElementById('theme-modal');
+document.getElementById('open-theme-modal-btn').addEventListener('click', () => themeModal.classList.remove('hidden'));
+document.getElementById('mobile-theme-toggle').addEventListener('click', () => themeModal.classList.remove('hidden'));
+document.getElementById('close-theme-modal').addEventListener('click', () => themeModal.classList.add('hidden'));
+
+document.querySelectorAll('.theme-card').forEach(card => {
+    card.addEventListener('click', () => {
+        const theme = card.getAttribute('data-theme');
+        document.body.className = theme;
+        if (!document.getElementById('dark-mode-toggle').checked) document.body.classList.add('light-mode');
+        localStorage.setItem('iaa_theme', theme);
+        document.querySelectorAll('.theme-card').forEach(c => c.classList.remove('active'));
+        card.classList.add('active');
+        showToast('Theme changed!', 'info');
+        themeModal.classList.add('hidden');
     });
 });
+
 document.getElementById('dark-mode-toggle').addEventListener('change', (e) => {
     document.body.classList.toggle('light-mode', !e.target.checked);
     localStorage.setItem('iaa_dark', e.target.checked);
-    showToast(e.target.checked ? 'Dark mode ON' : 'Light mode ON', 'info');
-});
-
-document.getElementById('mobile-theme-toggle').addEventListener('click', () => {
-    const cb = document.getElementById('dark-mode-toggle');
-    cb.checked = !cb.checked;
-    document.body.classList.toggle('light-mode', !cb.checked);
-    localStorage.setItem('iaa_dark', cb.checked);
 });
 document.getElementById('auth-theme-toggle').addEventListener('click', () => {
     document.body.classList.toggle('light-mode');
@@ -638,36 +725,8 @@ document.getElementById('auth-theme-toggle').addEventListener('click', () => {
 
 // ================= LANGUAGE =================
 const translations = {
-    en: {
-        sys_title: "IAA SMART PORTAL",
-        sys_sub: "Institute of Accountancy Arusha",
-        username: "Reg Number",
-        password: "Password",
-        signin: "Sign In",
-        logout: "Sign Out",
-        nav_home: "Home",
-        nav_profile: "Profile",
-        nav_results: "Results",
-        nav_payment: "Payment",
-        nav_settings: "Settings",
-        announcements: "Announcements",
-        save: "Save Profile"
-    },
-    sw: {
-        sys_title: "MFUMO WA WANAFUNZI IAA",
-        sys_sub: "Taasisi ya Uhasibu Arusha",
-        username: "Namba ya Usajili",
-        password: "Neno la Siri",
-        signin: "Ingia",
-        logout: "Toka",
-        nav_home: "Nyumbani",
-        nav_profile: "Wasifu",
-        nav_results: "Matokeo",
-        nav_payment: "Malipo",
-        nav_settings: "Mipangilio",
-        announcements: "Matangazo",
-        save: "Hifadhi Wasifu"
-    }
+    en: { sys_title: "IAA SMART PORTAL", sys_sub: "Institute of Accountancy Arusha", username: "Reg Number", password: "Password", signin: "Sign In", logout: "Sign Out", nav_home: "Home", nav_profile: "Profile", nav_results: "Results", nav_payment: "Payment", nav_settings: "Settings", announcements: "Announcements", save: "Save Profile" },
+    sw: { sys_title: "MFUMO WA WANAFUNZI IAA", sys_sub: "Taasisi ya Uhasibu Arusha", username: "Namba ya Usajili", password: "Neno la Siri", signin: "Ingia", logout: "Toka", nav_home: "Nyumbani", nav_profile: "Wasifu", nav_results: "Matokeo", nav_payment: "Malipo", nav_settings: "Mipangilio", announcements: "Matangazo", save: "Hifadhi Wasifu" }
 };
 document.querySelectorAll('.btn-lang').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -678,7 +737,7 @@ document.querySelectorAll('.btn-lang').forEach(btn => {
         });
         document.querySelectorAll('.btn-lang').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
-        showToast(lang === 'sw' ? 'Lugha imebadilishwa kuwa Kiswahili' : 'Language changed to English', 'info');
+        showToast(lang === 'sw' ? 'Lugha imebadilishwa!' : 'Language changed!', 'info');
     });
 });
 
@@ -697,5 +756,9 @@ document.querySelectorAll('.btn-lang').forEach(btn => {
             studentApp.classList.remove('hidden');
             loadStudentData(current);
         }
+    }
+    // Register Service Worker (PWA)
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('sw.js').catch(() => {});
     }
 })();
