@@ -1,630 +1,404 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="sw">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <meta name="theme-color" content="#0a0a0f">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <title>IAA Smart Portal</title>
-    <link rel="manifest" href="manifest.json">
-    <link rel="apple-touch-icon" href="logo.jpg">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#050507">
+  <title>SU Calculator 2027</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="logo.png">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/decimal.js@10.4.3/decimal.min.js"></script>
+  <link rel="stylesheet" href="style.css">
 </head>
-<body class="theme-charcoal-orange">
+<body>
 
-    <!-- ================= LOADING OVERLAY (LOGO SPINNER) ================= -->
-    <div id="loading-overlay" class="loading-overlay hidden">
-        <div class="loading-spinner">
-            <div class="spinner-ring"></div>
-            <img src="logo.jpg" alt="IAA" class="spinner-logo">
-        </div>
-        <p class="loading-text">Loading Portal...</p>
+  <!-- SPLASH -->
+  <div id="splash" class="splash">
+    <div class="splash-logo-wrap">
+      <div class="splash-ring-outer"></div>
+      <div class="splash-ring-inner"></div>
+      <img src="logo.png" alt="SU" class="splash-logo" onerror="this.style.display='none'">
     </div>
+    <div class="splash-name">SUNGURA</div>
+    <div class="splash-tag">SU CALCULATOR · 2027</div>
+  </div>
 
-    <!-- ================= AUTH SCREEN ================= -->
-    <div id="auth-screen" class="auth-container">
-        <div class="auth-bg">
-            <div class="orb orb-1"></div>
-            <div class="orb orb-2"></div>
-            <div class="orb orb-3"></div>
-            <div class="grid-pattern"></div>
-        </div>
-
-        <div class="auth-top">
-            <img src="logo.jpg" alt="IAA Logo" class="college-logo" id="auth-logo">
-            <button class="theme-toggle-btn" id="auth-theme-toggle" title="Toggle Theme">
-                <i class="fa-solid fa-moon"></i>
-            </button>
-        </div>
-
-        <div class="auth-title-area">
-            <h1>Login</h1>
-            <div class="title-underline"></div>
-        </div>
-
-        <div class="auth-card glass-dark">
-            <div class="auth-logo-banner">
-                <img src="logo.jpg" alt="IAA Logo">
-                <div class="banner-text">
-                    <strong>IAA</strong>
-                    <span>Institute of Accountancy Arusha</span>
-                </div>
-            </div>
-
-            <!-- LOGIN -->
-            <div id="login-section">
-                <h3 class="welcome-back">Welcome back</h3>
-                <p class="sub-text">Enter your credentials below</p>
-
-                <form id="login-form">
-                    <div class="login-user-card">
-                        <div class="user-avatar-circle" id="user-avatar-init">?</div>
-                        <div class="user-card-info">
-                            <strong id="user-card-name">Registration Number</strong>
-                            <span id="user-card-sub">Enter your Reg No. below</span>
-                        </div>
-                        <i class="fa-solid fa-shield-halved verified-badge"></i>
-                    </div>
-
-                    <div class="input-group">
-                        <label>Registration Number</label>
-                        <div class="input-icon">
-                            <i class="fa-solid fa-id-card"></i>
-                            <input type="text" id="login-username" placeholder="BCSe-01-001-2026" required autocomplete="off">
-                        </div>
-                    </div>
-
-                    <div class="input-group">
-                        <label>Password</label>
-                        <div class="input-icon">
-                            <i class="fa-solid fa-lock"></i>
-                            <input type="password" id="login-password" placeholder="Enter Password" required>
-                            <i class="fa-solid fa-eye toggle-pwd" id="toggle-login-pwd"></i>
-                        </div>
-                    </div>
-
-                    <button type="submit" class="btn-login-glow">
-                        <span>Login</span>
-                        <i class="fa-solid fa-arrow-right"></i>
-                    </button>
-                </form>
-
-                <div class="auth-footer-link">
-                    <span>No account yet?</span>
-                    <a href="#" id="go-register">Create Account</a>
-                </div>
-            </div>
-
-            <!-- REGISTER -->
-            <div id="register-section" class="hidden">
-                <h3 class="welcome-back">Create Account</h3>
-                <p class="sub-text">Register with your official Reg Number</p>
-                <form id="register-form">
-                    <div class="input-group">
-                        <label>Registration Number</label>
-                        <div class="input-icon">
-                            <i class="fa-solid fa-id-card"></i>
-                            <input type="text" id="reg-username" placeholder="BCSe-01-001-2026" required autocomplete="off">
-                        </div>
-                    </div>
-                    <div class="input-group">
-                        <label>Password</label>
-                        <div class="input-icon">
-                            <i class="fa-solid fa-key"></i>
-                            <input type="password" id="reg-password" placeholder="Enter password" required>
-                        </div>
-                    </div>
-                    <button type="submit" class="btn-login-glow">
-                        <span>Register Now</span>
-                        <i class="fa-solid fa-user-plus"></i>
-                    </button>
-                    <button type="button" class="btn-ghost-dark" id="go-login">
-                        <i class="fa-solid fa-arrow-left"></i> Back to Login
-                    </button>
-                </form>
-            </div>
-
-            <!-- INVISIBLE ADMIN TRIGGER -->
-            <div class="admin-secret-trigger" id="admin-trigger"></div>
-        </div>
-
-        <div class="auth-bottom-label">
-            <i class="fa-solid fa-lock"></i> <span>SECURE PORTAL</span>
-        </div>
+  <!-- OLIVER ROMANTIC PAGE -->
+  <div id="oliverOverlay" class="oliver-overlay hidden">
+    <div class="oliver-fire-ring"></div>
+    <div class="oliver-flowers" id="oliverFlowers"></div>
+    <div class="oliver-hearts" id="oliverHearts"></div>
+    <div class="oliver-frame-text">
+      <span class="frame-top">💖 HAPPY LOVERS DAY 💖</span>
+      <span class="frame-left">I LOVE YOU OLIVER</span>
+      <span class="frame-right">FROM SUNGURA WITH LOVE</span>
+      <span class="frame-bottom">Forever & Always · 2027</span>
     </div>
-
-    <!-- ================= STUDENT APP ================= -->
-    <div id="student-app" class="app-container hidden">
-
-        <!-- Desktop Sidebar -->
-        <aside class="sidebar glass-dark" id="sidebar">
-            <div class="sidebar-header">
-                <div class="iaa-logo">
-                    <img src="logo.jpg" alt="IAA" class="sidebar-logo-img">
-                    <div><strong>IAA</strong><span>Portal</span></div>
-                </div>
-                <i class="fa-solid fa-xmark close-menu" id="close-menu"></i>
-            </div>
-            <nav class="nav-links">
-                <a href="#" class="nav-item active" data-target="home"><i class="fa-solid fa-house"></i> <span>Home</span></a>
-                <a href="#" class="nav-item" data-target="profile"><i class="fa-solid fa-user-circle"></i> <span>Profile</span></a>
-                <a href="#" class="nav-item" data-target="results"><i class="fa-solid fa-graduation-cap"></i> <span>Results</span></a>
-                <a href="#" class="nav-item" data-target="payment"><i class="fa-solid fa-wallet"></i> <span>Payment</span></a>
-                <a href="#" class="nav-item" data-target="number"><i class="fa-solid fa-id-card-clip"></i> <span>Exam Number</span></a>
-                <a href="#" class="nav-item" data-target="settings"><i class="fa-solid fa-gear"></i> <span>Settings</span></a>
-            </nav>
-            <div class="sidebar-footer">
-                <button id="logout-btn" class="btn-logout"><i class="fa-solid fa-power-off"></i> <span>Sign Out</span></button>
-            </div>
-        </aside>
-
-        <div class="overlay" id="overlay"></div>
-
-        <!-- Main Content -->
-        <main class="main-content">
-            <!-- Mobile App Header -->
-            <header class="mobile-app-header">
-                <div class="header-left">
-                    <span class="greeting-small" id="greeting-mobile">Good afternoon</span>
-                    <div class="header-name-row">
-                        <h2 id="mobile-username">Student</h2>
-                        <span class="beneficiary-badge">Student</span>
-                    </div>
-                </div>
-                <div class="header-right">
-                    <img src="logo.jpg" id="mobile-avatar-top" class="mobile-top-avatar" alt="Profile">
-                    <button class="header-theme-btn" id="mobile-theme-toggle" title="Theme">
-                        <i class="fa-solid fa-palette"></i>
-                    </button>
-                    <button class="header-theme-btn" id="mobile-logout-btn" title="Sign Out" style="color:rgb(239,68,68);">
-                        <i class="fa-solid fa-power-off"></i>
-                    </button>
-                </div>
-            </header>
-
-            <!-- Desktop Top Bar -->
-            <header class="top-bar glass">
-                <div class="menu-trigger" id="menu-trigger"><i class="fa-solid fa-bars"></i></div>
-                <div class="top-search">
-                    <i class="fa-solid fa-magnifying-glass"></i>
-                    <input type="text" placeholder="Search modules, fees...">
-                </div>
-                <div class="mobile-profile">
-                    <div class="live-clock" id="live-clock"></div>
-                    <img src="logo.jpg" id="top-avatar" alt="Profile">
-                    <span id="top-username">Student</span>
-                </div>
-            </header>
-
-            <!-- ===== HOME ===== -->
-            <section id="home" class="page-section active">
-
-                <!-- College Status Banner -->
-                <div id="college-status-banner" class="status-banner hidden">
-                    <div class="status-icon"><i class="fa-solid fa-bullhorn"></i></div>
-                    <div class="status-text">
-                        <strong id="college-status-title">College Status</strong>
-                        <span id="college-status-msg">Welcome to IAA Portal</span>
-                    </div>
-                </div>
-
-                <!-- Hero Wallet Card -->
-                <div class="hero-wallet-card">
-                    <div class="hero-top">
-                        <div>
-                            <span class="hero-label">Paid · Academic Year</span>
-                            <h3 class="hero-amount" id="hero-balance">TSh 0</h3>
-                            <p class="hero-sub" id="hero-sub">Fee summary from administration</p>
-                        </div>
-                        <div class="circular-progress">
-                            <svg viewBox="0 0 100 100">
-                                <circle class="ring-bg" cx="50" cy="50" r="42"></circle>
-                                <circle class="ring-fill" id="ring-fill" cx="50" cy="50" r="42"></circle>
-                            </svg>
-                            <div class="ring-text">
-                                <strong id="ring-percent">0%</strong>
-                                <span>paid</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="hero-stats-row">
-                        <div class="hero-stat">
-                            <span class="stat-bar stat-bar-orange"></span>
-                            <div><strong id="hero-total">TSh 0</strong><small>Total Fee</small></div>
-                        </div>
-                        <div class="hero-stat">
-                            <span class="stat-bar stat-bar-amber"></span>
-                            <div><strong id="hero-paid">TSh 0</strong><small>Paid Out</small></div>
-                        </div>
-                        <div class="hero-stat">
-                            <span class="stat-bar stat-bar-green"></span>
-                            <div><strong id="hero-remain">TSh 0</strong><small>Remaining</small></div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Quick Chips -->
-                <div class="quick-chips">
-                    <button class="chip active" data-target="home"><i class="fa-solid fa-house"></i> Home</button>
-                    <button class="chip" data-target="profile"><i class="fa-solid fa-id-badge"></i> Profile</button>
-                    <button class="chip" data-target="results"><i class="fa-solid fa-graduation-cap"></i> Results</button>
-                    <button class="chip" data-target="payment"><i class="fa-solid fa-wallet"></i> Fees</button>
-                    <button class="chip" data-target="number"><i class="fa-solid fa-id-card-clip"></i> Exam No.</button>
-                </div>
-
-                <!-- Profile mini & Progress -->
-                <div class="card glass">
-                    <h3 class="card-title"><i class="fa-solid fa-user-check"></i> Profile Progress</h3>
-                    <div class="progress-wrapper">
-                        <div class="progress-label"><span>Profile Completion</span><span id="profile-progress-text">0%</span></div>
-                        <div class="progress-bar"><div class="progress-fill" id="profile-progress"></div></div>
-                    </div>
-                    <div class="welcome-mini">
-                        <img src="logo.jpg" class="banner-avatar" id="home-avatar" alt="Avatar">
-                        <div>
-                            <h3 id="student-fullname-home">Student</h3>
-                            <p id="student-programme-home">Complete your profile first.</p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Course Registration Section (Masomo) -->
-                <div class="card glass">
-                    <h3 class="card-title"><i class="fa-solid fa-book-open"></i> My Semester Modules</h3>
-                    <div id="course-registration-box">
-                        <p class="empty-state">You have not registered modules yet.</p>
-                    </div>
-                    <button class="btn-primary" id="open-course-modal-btn" style="margin-top:12px;">
-                        <i class="fa-solid fa-plus"></i> Register Modules
-                    </button>
-                </div>
-
-                <!-- Announcements -->
-                <div class="card glass">
-                    <h3 class="card-title"><i class="fa-solid fa-bullhorn"></i> Announcements</h3>
-                    <div id="announcements-box">
-                        <p class="empty-state">No announcements yet.</p>
-                    </div>
-                </div>
-            </section>
-
-            <!-- ===== PROFILE ===== -->
-            <section id="profile" class="page-section">
-                <h2 class="section-heading"><i class="fa-solid fa-user-circle"></i> Student Profile</h2>
-                <div class="profile-grid">
-                    <div class="card glass profile-card-main">
-                        <div class="profile-avatar-section">
-                            <img src="logo.jpg" id="profile-avatar-preview" alt="Profile Picture">
-                            <label for="avatar-upload" class="upload-btn"><i class="fa-solid fa-camera"></i> Change Photo</label>
-                            <input type="file" id="avatar-upload" accept="image/*" hidden>
-                        </div>
-                        <h3 id="profile-name-display">Your Name</h3>
-                        <p class="badge-role" id="profile-reg-display">Registration No.</p>
-                    </div>
-
-                    <div class="card glass profile-details-card">
-                        <h3 class="card-title"><i class="fa-solid fa-id-badge"></i> My Information</h3>
-                        <form id="profile-form">
-                            <div class="two-col">
-                                <div class="input-group">
-                                    <label>Full Name (3 names → "John J. Mathew")</label>
-                                    <input type="text" id="prof-name" placeholder="Your full name" required>
-                                </div>
-                                <div class="input-group">
-                                    <label>Email</label>
-                                    <input type="email" id="prof-email" placeholder="you@iaa.ac.tz">
-                                </div>
-                            </div>
-                            <div class="two-col">
-                                <div class="input-group">
-                                    <label>Programme / Course</label>
-                                    <input type="text" id="prof-programme" placeholder="e.g. Cyber Security">
-                                </div>
-                                <div class="input-group">
-                                    <label>Level & Year</label>
-                                    <input type="text" id="prof-level" placeholder="e.g. NTA 7 - Year 2">
-                                </div>
-                            </div>
-                            <div class="two-col">
-                                <div class="input-group">
-                                    <label>Phone</label>
-                                    <input type="tel" id="prof-phone" placeholder="+255...">
-                                </div>
-                                <div class="input-group">
-                                    <label>Semester</label>
-                                    <input type="text" id="prof-sem" placeholder="e.g. Semester 1">
-                                </div>
-                            </div>
-                            <button type="submit" class="btn-primary"><i class="fa-solid fa-floppy-disk"></i> Save Profile</button>
-                        </form>
-                    </div>
-                </div>
-
-                <div class="card glass" style="margin-top:20px;">
-                    <h3 class="card-title"><i class="fa-solid fa-lock"></i> Change Password</h3>
-                    <form id="password-form">
-                        <div class="two-col">
-                            <div class="input-group">
-                                <label>Old Password</label>
-                                <input type="password" id="old-pwd" required>
-                            </div>
-                            <div class="input-group">
-                                <label>New Password</label>
-                                <input type="password" id="new-pwd" required>
-                            </div>
-                        </div>
-                        <div class="input-group">
-                            <label>Retype Password</label>
-                            <input type="password" id="retype-pwd" required>
-                        </div>
-                        <button type="submit" class="btn-primary"><i class="fa-solid fa-key"></i> Update Password</button>
-                    </form>
-                </div>
-            </section>
-
-            <!-- ===== RESULTS ===== -->
-            <section id="results" class="page-section">
-                <h2 class="section-heading"><i class="fa-solid fa-graduation-cap"></i> Results & GPA</h2>
-                <div class="card glass">
-                    <h3 class="card-title"><i class="fa-solid fa-list-check"></i> Official Results</h3>
-                    <div id="results-container">
-                        <p class="empty-state">No results uploaded yet by Admin.</p>
-                    </div>
-                </div>
-                <div class="card glass">
-                    <h3 class="card-title"><i class="fa-solid fa-calculator"></i> GPA Calculator</h3>
-                    <div class="gpa-calc-row">
-                        <input type="text" id="gpa-module" placeholder="Module Name">
-                        <input type="number" id="gpa-credits" placeholder="Credits" min="1">
-                        <select id="gpa-grade">
-                            <option value="5">A</option>
-                            <option value="4">B+</option>
-                            <option value="3">B</option>
-                            <option value="2">C</option>
-                            <option value="1">D</option>
-                        </select>
-                        <button class="btn-secondary" id="add-gpa-row"><i class="fa-solid fa-plus"></i> Add</button>
-                    </div>
-                    <div id="gpa-list"></div>
-                    <button class="btn-primary" id="calc-gpa-btn"><i class="fa-solid fa-calculator"></i> Calculate GPA</button>
-                    <div class="result-box">GPA: <strong id="gpa-value">0.00</strong></div>
-                </div>
-            </section>
-
-            <!-- ===== PAYMENT ===== -->
-            <section id="payment" class="page-section">
-                <h2 class="section-heading"><i class="fa-solid fa-wallet"></i> Payment & Fees</h2>
-                <div class="card glass">
-                    <div id="payment-container">
-                        <p class="empty-state">No fee records uploaded yet by Admin.</p>
-                    </div>
-                </div>
-
-                <!-- Control Number Generator -->
-                <div class="card glass">
-                    <h3 class="card-title"><i class="fa-solid fa-hashtag"></i> Generate Control Number</h3>
-                    <div class="gpa-calc-row">
-                        <input type="number" id="control-amount" placeholder="Amount to pay (TZS)">
-                        <button class="btn-secondary" id="gen-control-btn"><i class="fa-solid fa-bolt"></i> Generate</button>
-                    </div>
-                    <div id="control-display" class="result-box hidden"></div>
-                </div>
-
-                <!-- Fee Calculator -->
-                <div class="card glass">
-                    <h3 class="card-title"><i class="fa-solid fa-calculator"></i> Fee Balance Calculator</h3>
-                    <div class="gpa-calc-row">
-                        <input type="number" id="fee-paid-input" placeholder="Amount Paid (TZS)">
-                        <button class="btn-primary" id="calc-fee-btn"><i class="fa-solid fa-calculator"></i> Calculate</button>
-                    </div>
-                    <div class="result-box">New Balance: <strong id="fee-balance-value">TZS 0</strong></div>
-                </div>
-            </section>
-
-            <!-- ===== EXAM NUMBER / PERMIT ===== -->
-            <section id="number" class="page-section">
-                <h2 class="section-heading"><i class="fa-solid fa-id-card-clip"></i> Exam Number / Permit</h2>
-                <div class="card glass" id="exam-permit-container">
-                    <p class="empty-state">Exam number will be generated once you pay at least 40% of fees.</p>
-                </div>
-            </section>
-
-            <!-- ===== SETTINGS ===== -->
-            <section id="settings" class="page-section">
-                <h2 class="section-heading"><i class="fa-solid fa-gear"></i> Settings</h2>
-                <div class="card glass">
-                    <h3 class="card-title"><i class="fa-solid fa-language"></i> Language / Lugha</h3>
-                    <div class="lang-buttons">
-                        <button class="btn-lang active" data-lang="en">English (EN)</button>
-                        <button class="btn-lang" data-lang="sw">Kiswahili (SW)</button>
-                    </div>
-                </div>
-                <div class="card glass">
-                    <h3 class="card-title"><i class="fa-solid fa-palette"></i> Theme & Appearance</h3>
-                    <button class="btn-primary" id="open-theme-modal-btn">
-                        <i class="fa-solid fa-swatchbook"></i> Chagua Rangi / Choose Theme
-                    </button>
-                    <hr style="margin:20px 0; border:none; border-top:1px solid var(--border-color);">
-                    <div class="mode-toggle">
-                        <span><i class="fa-solid fa-moon"></i> Dark Mode</span>
-                        <label class="switch">
-                            <input type="checkbox" id="dark-mode-toggle" checked>
-                            <span class="slider round"></span>
-                        </label>
-                    </div>
-                </div>
-                <div class="card glass">
-                    <button class="btn-danger" id="settings-logout-btn">
-                        <i class="fa-solid fa-power-off"></i> Sign Out
-                    </button>
-                </div>
-            </section>
-        </main>
-
-        <!-- Mobile Bottom Nav (HESLB style with Fees FAB) -->
-        <nav class="bottom-nav glass-dark">
-            <a href="#" class="bottom-nav-item active" data-target="home">
-                <i class="fa-solid fa-house"></i><span>Home</span>
-            </a>
-            <a href="#" class="bottom-nav-item" data-target="results">
-                <i class="fa-solid fa-graduation-cap"></i><span>Results</span>
-            </a>
-            <a href="#" class="bottom-nav-fab" data-target="payment">
-                <div class="fab-circle"><i class="fa-solid fa-wallet"></i></div>
-                <span>Fees</span>
-            </a>
-            <a href="#" class="bottom-nav-item" data-target="number">
-                <i class="fa-solid fa-id-card-clip"></i><span>Exam No.</span>
-            </a>
-            <a href="#" class="bottom-nav-item" data-target="settings">
-                <i class="fa-solid fa-gear"></i><span>Settings</span>
-            </a>
-        </nav>
+    <div class="oliver-love-stage">
+      <div class="oliver-photo oliver-left">
+        <img src="oliver.jpg" alt="Oliver" onerror="this.src='logo.png'">
+        <span class="photo-name">OLIVER</span>
+      </div>
+      <div class="oliver-love-center">
+        <div class="love-flame">🔥</div>
+        <div class="love-word">LOVE</div>
+        <div class="love-glow"></div>
+      </div>
+      <div class="oliver-photo oliver-right">
+        <img src="sungura.jpg" alt="Sungura" onerror="this.src='logo.png'">
+        <span class="photo-name">SUNGURA</span>
+      </div>
     </div>
+    <p class="oliver-quote" id="oliverQuote">You are the light of my world...</p>
+    <button class="oliver-close" id="oliverClose">Close 💕</button>
+  </div>
 
-    <!-- ================= THEME MODAL ================= -->
-    <div id="theme-modal" class="modal hidden">
-        <div class="modal-content glass-dark" style="max-width:420px;">
-            <span class="close-modal" id="close-theme-modal">&times;</span>
-            <h2><i class="fa-solid fa-palette"></i> Choose Theme</h2>
-            <div class="theme-grid">
-                <button class="theme-card active" data-theme="theme-charcoal-orange">
-                    <div class="tc-preview tc-co"></div>
-                    <span>Charcoal Orange</span>
-                </button>
-                <button class="theme-card" data-theme="theme-jet-amber">
-                    <div class="tc-preview tc-ja"></div>
-                    <span>Jet Amber</span>
-                </button>
-                <button class="theme-card" data-theme="theme-cyber-teal">
-                    <div class="tc-preview tc-ct"></div>
-                    <span>Cyber Teal</span>
-                </button>
-                <button class="theme-card" data-theme="theme-royal-indigo">
-                    <div class="tc-preview tc-ri"></div>
-                    <span>Royal Indigo</span>
-                </button>
-                <button class="theme-card" data-theme="theme-emerald">
-                    <div class="tc-preview tc-em"></div>
-                    <span>Emerald</span>
-                </button>
-                <button class="theme-card" data-theme="theme-crimson">
-                    <div class="tc-preview tc-cr"></div>
-                    <span>Crimson</span>
-                </button>
-            </div>
+  <!-- APP -->
+  <div id="app" class="app hidden">
+
+    <!-- HEADER -->
+    <header class="app-header">
+      <div class="header-left">
+        <button class="header-btn hidden" id="backBtn"><i class="fa-solid fa-arrow-left"></i></button>
+        <div class="logo-mini-wrap">
+          <img src="logo.png" alt="SU" class="logo-mini" onerror="this.style.display='none'">
         </div>
-    </div>
+        <span class="app-title" id="headerTitle">Dashboard</span>
+      </div>
+      <div class="header-right">
+        <div class="clock-chip"><i class="fa-regular fa-clock"></i> <span id="clock">9:41</span></div>
+        <button class="header-btn" id="themeBtn"><i class="fa-solid fa-moon"></i></button>
+      </div>
+    </header>
 
-    <!-- ================= COURSE REGISTRATION MODAL ================= -->
-    <div id="course-modal" class="modal hidden">
-        <div class="modal-content glass-dark" style="max-width:460px;">
-            <span class="close-modal" id="close-course-modal">&times;</span>
-            <h2><i class="fa-solid fa-book-open"></i> Register Semester Modules</h2>
-            <p class="sub-text" style="text-align:left; margin-bottom:14px;">Select modules you are studying this semester:</p>
-            <div id="course-checkboxes" class="course-check-list">
-                <label><input type="checkbox" value="Foundations of Mathematical Analysis"> Foundations of Mathematical Analysis</label>
-                <label><input type="checkbox" value="Communication Networks"> Communication Networks</label>
-                <label><input type="checkbox" value="Web Technologies"> Web Technologies</label>
-                <label><input type="checkbox" value="Operating Systems Concepts"> Operating Systems Concepts</label>
-                <label><input type="checkbox" value="Software Design"> Software Design</label>
-                <label><input type="checkbox" value="Cyber Laws"> Cyber Laws</label>
-                <label><input type="checkbox" value="Probability and Statistics"> Probability and Statistics</label>
-                <label><input type="checkbox" value="Development Studies"> Development Studies</label>
-            </div>
-            <button class="btn-primary" id="submit-course-btn" style="margin-top:16px;">
-                <i class="fa-solid fa-paper-plane"></i> Send to Admin for Confirmation
-            </button>
+    <!-- HOME -->
+    <section id="view-home" class="view active">
+      <div class="hero-sungura">
+        <svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" class="hero-svg">
+          <defs>
+            <linearGradient id="sg1" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FF5500"/><stop offset="50%" stop-color="#FF8C00"/><stop offset="100%" stop-color="#FFC300"/>
+            </linearGradient>
+            <linearGradient id="sg2" x1="100%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#0066FF"/><stop offset="100%" stop-color="#001A4D"/>
+            </linearGradient>
+            <filter id="glow"><feGaussianBlur stdDeviation="14" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          </defs>
+          <circle cx="80" cy="60" r="90" fill="url(#sg1)" opacity="0.35" filter="url(#glow)"/>
+          <circle cx="330" cy="160" r="110" fill="url(#sg2)" opacity="0.5" filter="url(#glow)"/>
+          <path d="M0 180 Q 100 90 200 140 T 400 100 L 400 220 L 0 220 Z" fill="url(#sg1)" opacity="0.45"/>
+          <path d="M120 40 C180 20, 260 30, 280 80 C300 130, 220 150, 160 140 C100 130, 90 180, 150 200 C210 220, 290 210, 320 180" fill="none" stroke="url(#sg1)" stroke-width="14" stroke-linecap="round" filter="url(#glow)" opacity="0.9"/>
+        </svg>
+        <div class="hero-overlay">
+          <span class="hero-badge">2027 EDITION</span>
+          <h1 class="hero-title">SU CALCULATOR</h1>
+          <p class="hero-sub">Precision · Speed · Intelligence</p>
         </div>
-    </div>
+      </div>
 
-    <!-- ================= ADMIN MODAL ================= -->
-    <div id="admin-modal" class="modal hidden">
-        <div class="modal-content glass-dark admin-modal-content">
-            <span class="close-modal" id="close-admin-modal">&times;</span>
-            <h2><i class="fa-solid fa-user-secret"></i> Admin Chamber</h2>
+      <div class="bento">
+        <button class="bento-card bc-calc" data-view="view-calc">
+          <div class="bc-icon"><i class="fa-solid fa-calculator"></i></div>
+          <div class="bc-info"><strong>Calculator</strong><span>Basic & Scientific</span></div>
+          <i class="fa-solid fa-chevron-right bc-arrow"></i>
+        </button>
+        <button class="bento-card bc-budget" data-view="view-budget">
+          <div class="bc-icon"><i class="fa-solid fa-wallet"></i></div>
+          <div class="bc-info"><strong>Daily Budget</strong><span>Track spending</span></div>
+          <i class="fa-solid fa-chevron-right bc-arrow"></i>
+        </button>
+        <button class="bento-card bc-scan" data-view="view-scanner">
+          <div class="bc-icon"><i class="fa-solid fa-camera"></i></div>
+          <div class="bc-info"><strong>Scanner</strong><span>Read math text</span></div>
+          <i class="fa-solid fa-chevron-right bc-arrow"></i>
+        </button>
+        <button class="bento-card bc-history" data-view="view-history">
+          <div class="bc-icon"><i class="fa-solid fa-clock-rotate-left"></i></div>
+          <div class="bc-info"><strong>History</strong><span id="homeHistoryPreview">No calculations</span></div>
+          <i class="fa-solid fa-chevron-right bc-arrow"></i>
+        </button>
+      </div>
 
-            <div id="admin-login-box">
-                <p class="sub-text">Restricted Access · Enter Secret Key</p>
-                <div class="input-group">
-                    <label>Admin Password</label>
-                    <div class="input-icon">
-                        <i class="fa-solid fa-shield"></i>
-                        <input type="password" id="admin-pass-input" placeholder="Enter secret password">
-                    </div>
-                </div>
-                <button class="btn-primary" id="admin-login-btn"><i class="fa-solid fa-unlock"></i> Unlock Chamber</button>
-            </div>
-
-            <div id="admin-workspace" class="hidden">
-                <!-- College Status -->
-                <div class="admin-box">
-                    <h4><i class="fa-solid fa-bullhorn"></i> 0. College Status Banner</h4>
-                    <input type="text" id="admin-college-title" placeholder="Title (e.g. Skukuu ya Chuo)" style="width:100%; padding:10px; margin-bottom:8px; border-radius:8px; border:1px solid var(--border-color); background:rgba(255,255,255,0.05); color:#fff;">
-                    <textarea id="admin-college-msg" placeholder="Message (e.g. Mapumziko ya Pasaka yanaanza 15/04/2027)" style="width:100%; padding:10px; margin-bottom:8px; border-radius:8px; border:1px solid var(--border-color); background:rgba(255,255,255,0.05); color:#fff;"></textarea>
-                    <button class="btn-secondary" id="admin-set-status-btn"><i class="fa-solid fa-bullhorn"></i> Set Status</button>
-                    <button class="btn-danger" id="admin-clear-status-btn" style="margin-top:8px;"><i class="fa-solid fa-xmark"></i> Clear Status</button>
-                </div>
-
-                <!-- Select Student -->
-                <div class="input-group" style="margin-top:15px;">
-                    <label>Select Student</label>
-                    <select id="admin-student-select" style="background:rgba(255,255,255,0.05); color:#fff;"></select>
-                </div>
-
-                <!-- Confirm Student Modules -->
-                <div class="admin-box">
-                    <h4><i class="fa-solid fa-book-open"></i> Confirm Student Modules</h4>
-                    <div id="admin-pending-modules" style="margin-bottom:10px;"></div>
-                    <button class="btn-secondary" id="admin-confirm-modules-btn"><i class="fa-solid fa-check"></i> Confirm & Send Back</button>
-                </div>
-
-                <!-- Results -->
-                <div class="admin-box">
-                    <h4><i class="fa-solid fa-graduation-cap"></i> Manage Results</h4>
-                    <input type="text" id="admin-module-name" placeholder="Module Name" style="width:100%; padding:10px; margin-bottom:8px; border-radius:8px; border:1px solid var(--border-color); background:rgba(255,255,255,0.05); color:#fff;">
-                    <input type="text" id="admin-module-grade" placeholder="Grade (A, B+, B, C)" style="width:100%; padding:10px; margin-bottom:8px; border-radius:8px; border:1px solid var(--border-color); background:rgba(255,255,255,0.05); color:#fff;">
-                    <input type="number" id="admin-module-credits" placeholder="Credits" style="width:100%; padding:10px; margin-bottom:8px; border-radius:8px; border:1px solid var(--border-color); background:rgba(255,255,255,0.05); color:#fff;">
-                    <button class="btn-secondary" id="admin-add-result-btn"><i class="fa-solid fa-plus"></i> Add Result</button>
-                    <button class="btn-danger" id="admin-delete-result-btn"><i class="fa-solid fa-trash"></i> Delete Last Result</button>
-                    <div id="admin-results-list" style="margin-top:10px;"></div>
-                </div>
-
-                <!-- Fee -->
-                <div class="admin-box">
-                    <h4><i class="fa-solid fa-wallet"></i> Manage Fee Info</h4>
-                    <input type="number" id="admin-total-fee" placeholder="Total Fee (TZS)" style="width:100%; padding:10px; margin-bottom:8px; border-radius:8px; border:1px solid var(--border-color); background:rgba(255,255,255,0.05); color:#fff;">
-                    <input type="number" id="admin-paid-fee" placeholder="Paid Amount (TZS)" style="width:100%; padding:10px; margin-bottom:8px; border-radius:8px; border:1px solid var(--border-color); background:rgba(255,255,255,0.05); color:#fff;">
-                    <button class="btn-secondary" id="admin-add-payment-btn"><i class="fa-solid fa-save"></i> Update Fee</button>
-                </div>
-
-                <!-- Announcements -->
-                <div class="admin-box">
-                    <h4><i class="fa-solid fa-bullhorn"></i> Announcements</h4>
-                    <textarea id="admin-announcement" placeholder="Write announcement..." style="width:100%; padding:10px; margin-bottom:8px; border-radius:8px; border:1px solid var(--border-color); background:rgba(255,255,255,0.05); color:#fff;"></textarea>
-                    <button class="btn-secondary" id="admin-add-announcement-btn"><i class="fa-solid fa-paper-plane"></i> Send to Student</button>
-                    <button class="btn-secondary" id="admin-global-announcement-btn" style="margin-top:8px;"><i class="fa-solid fa-globe"></i> Send to All</button>
-                    <button class="btn-danger" id="admin-delete-announcement-btn" style="margin-top:8px;"><i class="fa-solid fa-trash"></i> Clear Announcements</button>
-                </div>
-
-                <!-- Danger Zone -->
-                <div class="admin-box" style="border:2px solid rgba(239,68,68,0.4);">
-                    <h4 style="color:rgb(239,68,68);"><i class="fa-solid fa-triangle-exclamation"></i> Danger Zone</h4>
-                    <button class="btn-danger" id="admin-delete-student-btn"><i class="fa-solid fa-user-xmark"></i> Delete Selected Student</button>
-                </div>
-            </div>
+      <div class="stats-card">
+        <div class="stats-head"><span>WEEKLY ACTIVITY</span><i class="fa-solid fa-chart-simple"></i></div>
+        <div class="stats-body">
+          <div class="bar-wrap" id="barChart"></div>
+          <div class="ring-wrap">
+            <svg viewBox="0 0 100 100" class="ring-svg">
+              <circle cx="50" cy="50" r="40" class="ring-bg"/>
+              <circle cx="50" cy="50" r="40" class="ring-fg" id="ringFg"/>
+            </svg>
+            <div class="ring-label"><strong id="ringPercent">0%</strong><span>Used</span></div>
+          </div>
         </div>
+      </div>
+    </section>
+
+    <!-- CALCULATOR -->
+    <section id="view-calc" class="view view-calc-full">
+      <div class="calc-body">
+        <div class="calc-tabs">
+          <button class="calc-tab active" data-mode="basic">BASIC</button>
+          <button class="calc-tab" data-mode="sci">SCIENTIFIC</button>
+          <button class="calc-tab" id="secretKbBtn" title="Hidden Keyboard"><i class="fa-solid fa-keyboard"></i></button>
+        </div>
+
+        <div class="calc-screen">
+          <div class="cs-top">
+            <span id="calcAngle" class="cs-chip">DEG</span>
+            <span id="calcMem" class="cs-chip">M: 0</span>
+            <span id="calcSecret" class="cs-chip" style="background:rgba(0,102,255,0.2); color:#66B2FF; display:none;">● REC</span>
+          </div>
+          <div class="cs-expression" id="calcExpr">0</div>
+          <div class="cs-result" id="calcRes">0</div>
+        </div>
+
+        <!-- BASIC KEYPAD -->
+        <div class="keypad basic-grid" id="keypadBasic">
+          <button class="key k-fn" data-act="clear">AC</button>
+          <button class="key k-fn" data-act="back"><i class="fa-solid fa-delete-left"></i></button>
+          <button class="key k-fn" data-act="paren">( )</button>
+          <button class="key k-op" data-act="op" data-val="÷">÷</button>
+          <button class="key k-num" data-act="num" data-val="7">7</button>
+          <button class="key k-num" data-act="num" data-val="8">8</button>
+          <button class="key k-num" data-act="num" data-val="9">9</button>
+          <button class="key k-op" data-act="op" data-val="×">×</button>
+          <button class="key k-num" data-act="num" data-val="4">4</button>
+          <button class="key k-num" data-act="num" data-val="5">5</button>
+          <button class="key k-num" data-act="num" data-val="6">6</button>
+          <button class="key k-op" data-act="op" data-val="−">−</button>
+          <button class="key k-num" data-act="num" data-val="1">1</button>
+          <button class="key k-num" data-act="num" data-val="2">2</button>
+          <button class="key k-num" data-act="num" data-val="3">3</button>
+          <button class="key k-op" data-act="op" data-val="+">+</button>
+          <button class="key k-num k-zero" data-act="num" data-val="0">0</button>
+          <button class="key k-num" data-act="dot">.</button>
+          <button class="key k-eq" data-act="equals">=</button>
+        </div>
+
+        <!-- SCIENTIFIC KEYPAD -->
+        <div class="keypad sci-grid hidden" id="keypadSci">
+          <button class="key k-sci multi" data-keys="sin,asin,sinh">sin</button>
+          <button class="key k-sci multi" data-keys="cos,acos,cosh">cos</button>
+          <button class="key k-sci multi" data-keys="tan,atan,tanh">tan</button>
+          <button class="key k-sci multi" data-keys="log,10ˣ,log₂">log</button>
+          <button class="key k-sci multi" data-keys="ln,eˣ,log₂">ln</button>
+
+          <button class="key k-sci multi" data-keys="√,∛,ⁿ√">√</button>
+          <button class="key k-sci multi" data-keys="x²,x³,xʸ">x²</button>
+          <button class="key k-sci multi" data-keys="1/x,|x|,round">1/x</button>
+          <button class="key k-sci multi" data-keys="π,τ,φ">π</button>
+          <button class="key k-sci multi" data-keys="e,∞,i">e</button>
+
+          <button class="key k-sci" data-act="angle" id="angleBtn">DEG</button>
+          <button class="key k-sci multi" data-keys="MC,MR,MS">MC</button>
+          <button class="key k-sci multi" data-keys="M+,M−,MV">M+</button>
+          <button class="key k-sci" data-act="fact">n!</button>
+          <button class="key k-sci" data-act="percent">%</button>
+
+          <button class="key k-sci multi" data-keys="(,),[,]">(</button>
+          <button class="key k-sci multi" data-keys=", , , "> ,</button>
+          <button class="key k-sci multi" data-keys="ANS,LAST,RAND">ANS</button>
+          <button class="key k-sci multi" data-keys="EXP,EE,MOD">EXP</button>
+          <button class="key k-sci multi" data-keys="SIN⁻¹,COS⁻¹,TAN⁻¹">S⁻¹</button>
+        </div>
+
+        <!-- INLINE SECRET KEYBOARD (REPLACES CALC KEYS) -->
+        <div id="secretKeyboard" class="secret-kb-inline hidden">
+          <div class="skb-header">
+            <span id="skbDisplay">_</span>
+            <button class="skb-close" id="skbClose"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <div class="skb-row">
+            <button class="skb-key" id="skbShift">⇧</button>
+            <button class="skb-key" data-k="!">!</button>
+            <button class="skb-key" data-k="@">@</button>
+            <button class="skb-key" data-k="#">#</button>
+            <button class="skb-key" data-k="$">$</button>
+            <button class="skb-key" data-k="%">%</button>
+            <button class="skb-key" data-k="^">^</button>
+            <button class="skb-key" data-k="&">&amp;</button>
+            <button class="skb-key" data-k="*">*</button>
+            <button class="skb-key" data-k="(">(</button>
+          </div>
+          <div class="skb-row">
+            <button class="skb-key" data-k=")">)</button>
+            <button class="skb-key" data-k="-">-</button>
+            <button class="skb-key" data-k="_">_</button>
+            <button class="skb-key" data-k="=">=</button>
+            <button class="skb-key" data-k="+">+</button>
+            <button class="skb-key" data-k="[">[</button>
+            <button class="skb-key" data-k="]">]</button>
+            <button class="skb-key" data-k="{">{</button>
+            <button class="skb-key" data-k="}">}</button>
+            <button class="skb-key" data-k="\">\</button>
+          </div>
+          <div class="skb-row">
+            <button class="skb-key skb-letter" data-k="q">q</button>
+            <button class="skb-key skb-letter" data-k="w">w</button>
+            <button class="skb-key skb-letter" data-k="e">e</button>
+            <button class="skb-key skb-letter" data-k="r">r</button>
+            <button class="skb-key skb-letter" data-k="t">t</button>
+            <button class="skb-key skb-letter" data-k="y">y</button>
+            <button class="skb-key skb-letter" data-k="u">u</button>
+            <button class="skb-key skb-letter" data-k="i">i</button>
+            <button class="skb-key skb-letter" data-k="o">o</button>
+            <button class="skb-key skb-letter" data-k="p">p</button>
+          </div>
+          <div class="skb-row">
+            <button class="skb-key skb-letter" data-k="a">a</button>
+            <button class="skb-key skb-letter" data-k="s">s</button>
+            <button class="skb-key skb-letter" data-k="d">d</button>
+            <button class="skb-key skb-letter" data-k="f">f</button>
+            <button class="skb-key skb-letter" data-k="g">g</button>
+            <button class="skb-key skb-letter" data-k="h">h</button>
+            <button class="skb-key skb-letter" data-k="j">j</button>
+            <button class="skb-key skb-letter" data-k="k">k</button>
+            <button class="skb-key skb-letter" data-k="l">l</button>
+            <button class="skb-key" data-k=";">;</button>
+          </div>
+          <div class="skb-row">
+            <button class="skb-key skb-letter" data-k="z">z</button>
+            <button class="skb-key skb-letter" data-k="x">x</button>
+            <button class="skb-key skb-letter" data-k="c">c</button>
+            <button class="skb-key skb-letter" data-k="v">v</button>
+            <button class="skb-key skb-letter" data-k="b">b</button>
+            <button class="skb-key skb-letter" data-k="n">n</button>
+            <button class="skb-key skb-letter" data-k="m">m</button>
+            <button class="skb-key" data-k=",">,</button>
+            <button class="skb-key" data-k=".">.</button>
+            <button class="skb-key" data-k="?">?</button>
+          </div>
+          <div class="skb-row skb-last">
+            <button class="skb-key" data-k="~">~</button>
+            <button class="skb-key" data-k="|">|</button>
+            <button class="skb-key" data-k=":">:</button>
+            <button class="skb-key" data-k="'">'</button>
+            <button class="skb-key" data-k='"'>"</button>
+            <button class="skb-key" data-k="<">&lt;</button>
+            <button class="skb-key" data-k=">">&gt;</button>
+            <button class="skb-key" data-k="/">/</button>
+            <button class="skb-key skb-special" id="skbBack">⌫</button>
+            <button class="skb-key skb-enter" id="skbEnter">↵</button>
+          </div>
+          <div class="skb-row skb-last">
+            <button class="skb-key skb-num" data-k="1">1</button>
+            <button class="skb-key skb-num" data-k="2">2</button>
+            <button class="skb-key skb-num" data-k="3">3</button>
+            <button class="skb-key skb-num" data-k="4">4</button>
+            <button class="skb-key skb-num" data-k="5">5</button>
+            <button class="skb-key skb-num" data-k="6">6</button>
+            <button class="skb-key skb-num" data-k="7">7</button>
+            <button class="skb-key skb-num" data-k="8">8</button>
+            <button class="skb-key skb-num" data-k="9">9</button>
+            <button class="skb-key skb-num" data-k="0">0</button>
+          </div>
+          <button class="skb-clear" id="skbClear">CLEAR ALL</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- BUDGET -->
+    <section id="view-budget" class="view">
+      <div class="budget-header">
+        <div class="budget-balance-card">
+          <span class="bbc-label">CURRENT BALANCE</span>
+          <h2 class="bbc-amount" id="budgetBalance">TSh 0</h2>
+          <div class="bbc-actions">
+            <button class="bbc-btn" id="setBudgetBtn"><i class="fa-solid fa-pen"></i> Set Balance</button>
+            <button class="bbc-btn" id="addItemBtn"><i class="fa-solid fa-plus"></i> Add Expense</button>
+          </div>
+        </div>
+      </div>
+      <div class="budget-tabs">
+        <button class="btab active" data-btab="expenses">Expenses</button>
+        <button class="btab" data-btab="photos">Photos</button>
+        <button class="btab" data-btab="history">History</button>
+      </div>
+      <div class="btab-content active" id="btab-expenses"><div class="expense-list" id="expenseList"></div></div>
+      <div class="btab-content" id="btab-photos"><div class="photo-grid" id="photoGrid"></div></div>
+      <div class="btab-content" id="btab-history">
+        <div class="budget-history" id="budgetHistory"></div>
+        <button class="btn-danger-full" id="clearBudgetHistory"><i class="fa-solid fa-trash"></i> Clear All History</button>
+      </div>
+    </section>
+
+    <!-- SCANNER -->
+    <section id="view-scanner" class="view">
+      <div class="scanner-wrap">
+        <video id="camFeed" autoplay playsinline muted></video>
+        <canvas id="camCanvas" hidden></canvas>
+        <div class="scan-box"></div>
+        <div class="scan-info" id="scanInfo">Point at math text (e.g. 2+2=)</div>
+      </div>
+      <div class="scanner-actions">
+        <button class="btn-primary" id="scanBtn"><i class="fa-solid fa-camera"></i> Scan Now</button>
+        <button class="btn-ghost" id="scanToCalc" hidden>Open in Calculator →</button>
+      </div>
+      <div class="scan-output" id="scanOutput"></div>
+    </section>
+
+    <!-- HISTORY -->
+    <section id="view-history" class="view">
+      <div class="history-header">
+        <h2>Calculation History</h2>
+        <button class="btn-ghost-sm" id="clearCalcHistory"><i class="fa-solid fa-trash"></i> Clear</button>
+      </div>
+      <div class="calc-history-list" id="calcHistoryList"></div>
+    </section>
+
+    <!-- VAULT -->
+    <section id="view-vault" class="view">
+      <div class="vault-header">
+        <h2><i class="fa-solid fa-lock"></i> Secret Vault</h2>
+        <button class="btn-ghost-sm" id="vaultChangePassBtn"><i class="fa-solid fa-key"></i> Change Password</button>
+      </div>
+      <div class="vault-actions">
+        <button class="btn-primary" id="vaultUploadBtn"><i class="fa-solid fa-upload"></i> Upload</button>
+        <button class="btn-ghost" id="vaultLockBtn"><i class="fa-solid fa-lock"></i> Lock Vault</button>
+      </div>
+      <div class="vault-grid" id="vaultGrid"></div>
+    </section>
+
+    <!-- BOTTOM NAV -->
+    <nav class="bottom-nav">
+      <button class="bn-item" data-view="view-home"><i class="fa-solid fa-house"></i><span>Home</span></button>
+      <button class="bn-item" data-view="view-budget"><i class="fa-solid fa-wallet"></i><span>Budget</span></button>
+      <button class="bn-item bn-fab" data-view="view-calc"><div class="fab-circle"><i class="fa-solid fa-calculator"></i></div></button>
+      <button class="bn-item" data-view="view-scanner"><i class="fa-solid fa-camera"></i><span>Scan</span></button>
+      <button class="bn-item" data-view="view-history"><i class="fa-solid fa-clock-rotate-left"></i><span>History</span></button>
+    </nav>
+  </div>
+
+  <!-- MODALS -->
+  <div id="modalBudget" class="modal hidden">
+    <div class="modal-box">
+      <h3>Set Starting Balance</h3>
+      <input type="number" id="budgetInput" placeholder="e.g. 50000" class="modal-input">
+      <div class="modal-actions"><button class="btn-ghost" id="cancelBudget">Cancel</button><button class="btn-primary" id="saveBudget">Save</button></div>
     </div>
+  </div>
+  <div id="modalExpense" class="modal hidden">
+    <div class="modal-box">
+      <h3>Add Expense</h3>
+      <input type="text" id="expenseName" placeholder="Item name" class="modal-input">
+      <input type="number" id="expenseAmount" placeholder="Amount (TSh)" class="modal-input">
+      <label class="photo-upload-label"><i class="fa-solid fa-camera"></i> Add Photo (optional)<input type="file" id="expensePhoto" accept="image/*" hidden></label>
+      <div id="expensePhotoPreview" class="photo-preview"></div>
+      <div class="modal-actions"><button class="btn-ghost" id="cancelExpense">Cancel</button><button class="btn-primary" id="saveExpense">Add</button></div>
+    </div>
+  </div>
+  <div id="modalChangePass" class="modal hidden">
+    <div class="modal-box">
+      <h3>Change Vault Password</h3>
+      <input type="password" id="newVaultPass" placeholder="New password" class="modal-input">
+      <div class="modal-actions"><button class="btn-ghost" id="cancelChangePass">Cancel</button><button class="btn-primary" id="saveChangePass">Save</button></div>
+    </div>
+  </div>
 
-    <!-- Toast -->
-    <div id="toast" class="toast"></div>
-
-    <script src="script.js"></script>
+  <div id="toast" class="toast"></div>
+  <script src="script.js"></script>
 </body>
 </html>
