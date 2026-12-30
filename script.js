@@ -14,13 +14,18 @@ let shiftOn = false;
 
 // ================= HELPERS =================
 function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2000); }
-function vib(ms = 10) { if (navigator.vibrate) navigator.vibrate(ms); }
+function vib(ms = 10) {
+  // iPhone-style water vibration (soft pulse)
+  if (navigator.vibrate) {
+    navigator.vibrate([8, 12, 6]);
+  }
+}
 function fmt(n) { return 'TSh ' + Number(n).toLocaleString('en-US', { maximumFractionDigits: 0 }); }
 function updateClock() { document.getElementById('clock').textContent = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }); }
 setInterval(updateClock, 1000); updateClock();
 setTimeout(() => { document.getElementById('splash').style.display = 'none'; document.getElementById('app').classList.remove('hidden'); renderHome(); }, 2500);
 
-// Sound
+// Sound (click for keys)
 let audioCtx;
 function sound(type) {
   try {
@@ -44,7 +49,7 @@ function sound(type) {
 }
 
 // Navigation
-const titles = { 'view-home':'Dashboard','view-calc':'Calculator','view-budget':'Daily Budget','view-scanner':'Scanner','view-history':'History','view-vault':'Secret Vault' };
+const titles = { 'view-home':'Dashboard','view-calc':'Calculator','view-budget':'Daily Budget','view-history':'History','view-vault':'Secret Vault' };
 function switchView(id) {
   document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
   document.getElementById(id).classList.add('active');
@@ -52,7 +57,6 @@ function switchView(id) {
   document.getElementById('backBtn').classList.toggle('hidden', id === 'view-home');
   document.querySelectorAll('.bn-item').forEach(b => b.classList.toggle('active', b.dataset.view === id));
   if (id === 'view-calc') animateKeys();
-  if (id === 'view-scanner') startCamera();
   if (id === 'view-budget') renderBudget();
   if (id === 'view-history') renderCalcHistory();
   if (id === 'view-vault') renderVault();
@@ -61,10 +65,16 @@ function switchView(id) {
 document.querySelectorAll('[data-view]').forEach(el => el.addEventListener('click', () => { vib(8); sound('click'); switchView(el.dataset.view); }));
 document.getElementById('backBtn').addEventListener('click', () => switchView('view-home'));
 
+// Home Vault button — goes directly to calculator secret keyboard
+document.getElementById('homeVaultBtn').addEventListener('click', () => {
+  switchView('view-calc');
+  setTimeout(() => toggleSecretKb(), 300);
+});
+
 function animateKeys() {
   document.querySelectorAll('#keypadBasic .key, #keypadSci .key').forEach((k, i) => {
     k.style.animation = 'none'; void k.offsetWidth;
-    k.style.animation = `keyDrop 0.45s cubic-bezier(0.34,1.56,0.64,1) ${i * 0.02}s backwards`;
+    k.style.animation = `keyDrop 0.55s cubic-bezier(0.34,1.56,0.64,1) ${i * 0.025}s backwards`;
   });
 }
 
@@ -172,13 +182,13 @@ function press(act, val) {
     if (expr === '*700*') { document.body.innerHTML = '<div style="position:fixed;inset:0;background:#050507;display:flex;align-items:center;justify-content:center;color:#FF5500;font-size:28px;font-weight:800;">Closing...</div>'; setTimeout(() => window.close(), 1500); return; }
     if (expr.toLowerCase() === 'oliver') { showOliver(); expr = ''; res = '0'; return; }
     const r = safeEval(expr);
-    if (r === 'Error') { res = 'Error'; toast('Hesabu si sahihi'); return; }
+    if (r === 'Error') { res = 'Error'; return; }
     res = String(r);
     history.unshift({ expr, res, time: Date.now() });
     if (history.length > 100) history.pop();
     localStorage.setItem('su_calc_hist', JSON.stringify(history));
     expr = res;
-    toast('Jibu: ' + res);
+    // NO toast! Result shows on screen only
   }
   updateCalcUI();
 }
@@ -190,6 +200,7 @@ document.querySelectorAll('.key').forEach(k => {
   });
 });
 
+// Mode tabs — hide basic when sci is open
 document.querySelectorAll('.calc-tab').forEach(tab => {
   tab.addEventListener('click', () => {
     if (tab.id === 'secretKbBtn') { toggleSecretKb(); return; }
@@ -243,6 +254,7 @@ document.getElementById('skbShift').addEventListener('click', () => {
 
 document.querySelectorAll('.skb-key').forEach(btn => {
   btn.addEventListener('click', () => {
+    vib(6);
     if (btn.id === 'skbBack') { secretKbInput = secretKbInput.slice(0, -1); }
     else if (btn.id === 'skbClear') { secretKbInput = ''; }
     else if (btn.id === 'skbEnter') {
@@ -250,7 +262,7 @@ document.querySelectorAll('.skb-key').forEach(btn => {
         document.getElementById('secretKeyboard').classList.add('hidden');
         document.getElementById('calcSecret').style.display = 'none';
         expr = ''; updateCalcUI();
-        switchView('view-vault'); toast('Vault imefunguka 🔓');
+        switchView('view-vault');
       } else if (secretKbInput.toLowerCase() === 'oliver') {
         document.getElementById('secretKeyboard').classList.add('hidden');
         document.getElementById('calcSecret').style.display = 'none';
@@ -259,9 +271,11 @@ document.querySelectorAll('.skb-key').forEach(btn => {
         document.body.innerHTML = '<div style="position:fixed;inset:0;background:#050507;display:flex;align-items:center;justify-content:center;color:#FF5500;font-size:28px;font-weight:800;">Closing...</div>';
         setTimeout(() => window.close(), 1500);
       } else {
-        toast('Password si sahihi');
+        // NO ERROR MESSAGE — just clear silently
         secretKbInput = '';
       }
+      document.getElementById('skbDisplay').textContent = secretKbInput || '_';
+      document.getElementById('calcExpr').textContent = secretKbInput || '_';
       return;
     }
     else if (btn.id === 'skbShift') { return; }
@@ -282,7 +296,6 @@ function showOliver() {
   const hearts = document.getElementById('oliverHearts');
   const flowers = document.getElementById('oliverFlowers');
   hearts.innerHTML = ''; flowers.innerHTML = '';
-  // Hearts
   for (let i = 0; i < 30; i++) {
     const h = document.createElement('div');
     h.className = 'oliver-heart';
@@ -292,7 +305,6 @@ function showOliver() {
     h.style.animationDuration = (4 + Math.random()*4) + 's';
     hearts.appendChild(h);
   }
-  // Flowers
   for (let i = 0; i < 25; i++) {
     const f = document.createElement('div');
     f.className = 'flower';
@@ -312,7 +324,6 @@ function showOliver() {
     'Happy Lovers Day, my Oliver 💝'
   ];
   document.getElementById('oliverQuote').textContent = quotes[Math.floor(Math.random()*quotes.length)];
-  // Romantic chime
   try {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((freq, i) => {
@@ -329,12 +340,8 @@ document.getElementById('oliverClose').addEventListener('click', () => document.
 
 // ================= HOME =================
 function renderHome() {
-  const bars = document.getElementById('barChart');
-  const week = [3, 6, 4, 8, 5, 9, 7];
-  bars.innerHTML = week.map(v => `<div class="bar" style="height:${v * 8}px"></div>`).join('');
   const pct = Math.min(100, history.length * 5 + 20);
-  document.getElementById('ringPercent').textContent = pct + '%';
-  document.getElementById('ringFg').style.strokeDashoffset = 251 - (251 * pct / 100);
+  document.getElementById('radarCount').textContent = history.length;
   document.getElementById('homeHistoryPreview').textContent = history.length ? `${history[0].expr} = ${history[0].res}` : 'No calculations';
 }
 
@@ -377,26 +384,27 @@ document.getElementById('cancelBudget').addEventListener('click', () => document
 document.getElementById('saveBudget').addEventListener('click', () => { const v = parseFloat(document.getElementById('budgetInput').value); if (isNaN(v)) return toast('Weka namba sahihi'); budget.balance = v; budget.history.push({ action: 'Set Balance', amount: v, time: Date.now() }); saveBudgetData(); document.getElementById('modalBudget').classList.add('hidden'); toast('Balance imewekwa: ' + fmt(v)); });
 document.getElementById('addItemBtn').addEventListener('click', () => { document.getElementById('expenseName').value = ''; document.getElementById('expenseAmount').value = ''; document.getElementById('expensePhotoPreview').innerHTML = ''; tempPhoto = ''; document.getElementById('modalExpense').classList.remove('hidden'); });
 document.getElementById('cancelExpense').addEventListener('click', () => document.getElementById('modalExpense').classList.add('hidden'));
-document.getElementById('expensePhoto').addEventListener('change', e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = ev => { tempPhoto = ev.target.result; document.getElementById('expensePhotoPreview').innerHTML = `<img src="${tempPhoto}">`; }; r.readAsDataURL(f); });
-document.getElementById('saveExpense').addEventListener('click', () => { const name = document.getElementById('expenseName').value.trim() || 'Expense'; const amt = parseFloat(document.getElementById('expenseAmount').value); if (isNaN(amt) || amt <= 0) return toast('Weka kiasi sahihi'); budget.balance -= amt; budget.expenses.push({ name, amount: amt, photo: tempPhoto, time: Date.now() }); budget.history.push({ action: `Spent on ${name}`, amount: -amt, time: Date.now() }); saveBudgetData(); document.getElementById('modalExpense').classList.add('hidden'); if (budget.balance < 0) toast('⚠️ Balance negative!'); else toast('Expense imeongezwa'); });
-document.querySelectorAll('.btab').forEach(b => { b.addEventListener('click', () => { document.querySelectorAll('.btab').forEach(x => x.classList.remove('active')); b.classList.add('active'); document.querySelectorAll('.btab-content').forEach(x => x.classList.remove('active')); document.getElementById('btab-' + b.dataset.btab).classList.add('active'); }); });
 
-// ================= SCANNER =================
-let stream;
-async function startCamera() { try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }); document.getElementById('camFeed').srcObject = stream; } catch (e) { toast('Kamera haipatikani'); } }
-document.getElementById('scanBtn').addEventListener('click', async () => {
-  const v = document.getElementById('camFeed'), c = document.getElementById('camCanvas');
-  c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d').drawImage(v, 0, 0);
-  document.getElementById('scanInfo').textContent = 'Inasoma...';
-  try {
-    const { data: { text } } = await Tesseract.recognize(c, 'eng');
-    const clean = text.replace(/[^0-9+\-*/×÷().√²%πe^]/g, '').trim();
-    document.getElementById('scanOutput').innerHTML = `📝 <strong>Imeonekana:</strong> ${clean || 'Hakuna'}`;
-    if (clean) { expr = clean; res = String(safeEval(clean)); document.getElementById('scanToCalc').hidden = false; toast('Imepakuliwa!'); }
-  } catch (e) { toast('Scanner imeshindwa'); }
-  document.getElementById('scanInfo').textContent = 'Point at math text';
+// Photo upload — works on mobile camera or gallery
+document.getElementById('expensePhoto').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = ev => { tempPhoto = ev.target.result; document.getElementById('expensePhotoPreview').innerHTML = `<img src="${tempPhoto}">`; };
+  r.readAsDataURL(f);
 });
-document.getElementById('scanToCalc').addEventListener('click', () => switchView('view-calc'));
+
+document.getElementById('saveExpense').addEventListener('click', () => {
+  const name = document.getElementById('expenseName').value.trim() || 'Expense';
+  const amt = parseFloat(document.getElementById('expenseAmount').value);
+  if (isNaN(amt) || amt <= 0) return toast('Weka kiasi sahihi');
+  budget.balance -= amt;
+  budget.expenses.push({ name, amount: amt, photo: tempPhoto, time: Date.now() });
+  budget.history.push({ action: `Spent on ${name}`, amount: -amt, time: Date.now() });
+  saveBudgetData(); document.getElementById('modalExpense').classList.add('hidden');
+  if (budget.balance < 0) toast('⚠️ Balance negative!'); else toast('Expense imeongezwa');
+});
+
+document.querySelectorAll('.btab').forEach(b => { b.addEventListener('click', () => { document.querySelectorAll('.btab').forEach(x => x.classList.remove('active')); b.classList.add('active'); document.querySelectorAll('.btab-content').forEach(x => x.classList.remove('active')); document.getElementById('btab-' + b.dataset.btab).classList.add('active'); }); });
 
 // ================= HISTORY =================
 function renderCalcHistory() { const el = document.getElementById('calcHistoryList'); if (!history.length) { el.innerHTML = '<p class="empty-state">No calculations yet.</p>'; return; } el.innerHTML = history.map((h, i) => `<div class="ch-item" onclick="useCalcHistory(${i})"><span class="ch-expr">${h.expr} =</span><span class="ch-res">${h.res}</span></div>`).join(''); }
@@ -404,10 +412,56 @@ window.useCalcHistory = i => { expr = history[i].expr; res = history[i].res; swi
 document.getElementById('clearCalcHistory').addEventListener('click', () => { history = []; localStorage.setItem('su_calc_hist', '[]'); renderCalcHistory(); toast('History imefutwa'); });
 
 // ================= VAULT =================
-function renderVault() { const el = document.getElementById('vaultGrid'); if (!vaultFiles.length) el.innerHTML = '<p class="empty-state">Vault is empty.</p>'; else el.innerHTML = vaultFiles.map((f, i) => `<div class="vault-item">${f.type.startsWith('video') ? `<video src="${f.data}" muted></video>` : `<img src="${f.data}">`}<button class="v-delete" onclick="deleteVaultFile(${i})"><i class="fa-solid fa-xmark"></i></button><button class="v-download" onclick="downloadVaultFile(${i})"><i class="fa-solid fa-download"></i></button></div>`).join(''); }
+function renderVault() {
+  const el = document.getElementById('vaultGrid');
+  if (!vaultFiles.length) el.innerHTML = '<p class="empty-state">Vault is empty.</p>';
+  else el.innerHTML = vaultFiles.map((f, i) => `
+    <div class="vault-item" onclick="openVaultMedia(${i})">
+      ${f.type.startsWith('video') ? `<video src="${f.data}" muted></video>` : `<img src="${f.data}">`}
+      <button class="v-delete" onclick="event.stopPropagation();deleteVaultFile(${i})"><i class="fa-solid fa-xmark"></i></button>
+      <button class="v-download" onclick="event.stopPropagation();downloadVaultFile(${i})"><i class="fa-solid fa-download"></i></button>
+    </div>
+  `).join('');
+}
 window.deleteVaultFile = i => { vaultFiles.splice(i, 1); localStorage.setItem('su_vault_files', JSON.stringify(vaultFiles)); renderVault(); toast('Imefutwa'); };
 window.downloadVaultFile = i => { const f = vaultFiles[i]; const a = document.createElement('a'); a.href = f.data; a.download = f.name || 'file'; a.click(); toast('Imerudishwa kwenye simu'); };
-document.getElementById('vaultUploadBtn').addEventListener('click', () => { const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*,video/*'; inp.multiple = true; inp.onchange = e => { Array.from(e.target.files).forEach(file => { const r = new FileReader(); r.onload = ev => { vaultFiles.push({ name: file.name, type: file.type, data: ev.target.result }); localStorage.setItem('su_vault_files', JSON.stringify(vaultFiles)); renderVault(); }; r.readAsDataURL(file); }); toast('Imepakiwa kwenye Vault'); }; inp.click(); });
+
+// MEDIA VIEWER — fullscreen image/video
+window.openVaultMedia = i => {
+  const f = vaultFiles[i];
+  const mv = document.getElementById('mediaViewer');
+  const mc = document.getElementById('mvContent');
+  if (f.type.startsWith('video')) {
+    mc.innerHTML = `<video src="${f.data}" controls autoplay loop></video>`;
+  } else {
+    mc.innerHTML = `<img src="${f.data}">`;
+  }
+  mv.classList.remove('hidden');
+};
+document.getElementById('mvClose').addEventListener('click', () => {
+  const mc = document.getElementById('mvContent');
+  mc.innerHTML = '';
+  document.getElementById('mediaViewer').classList.add('hidden');
+});
+
+document.getElementById('vaultUploadBtn').addEventListener('click', () => {
+  const inp = document.createElement('input');
+  inp.type = 'file'; inp.accept = 'image/*,video/*'; inp.multiple = true;
+  inp.onchange = e => {
+    Array.from(e.target.files).forEach(file => {
+      const r = new FileReader();
+      r.onload = ev => {
+        vaultFiles.push({ name: file.name, type: file.type, data: ev.target.result });
+        localStorage.setItem('su_vault_files', JSON.stringify(vaultFiles));
+        renderVault();
+      };
+      r.readAsDataURL(file);
+    });
+    toast('Imepakiwa kwenye Vault');
+  };
+  inp.click();
+});
+
 document.getElementById('vaultChangePassBtn').addEventListener('click', () => { document.getElementById('newVaultPass').value = ''; document.getElementById('modalChangePass').classList.remove('hidden'); });
 document.getElementById('cancelChangePass').addEventListener('click', () => document.getElementById('modalChangePass').classList.add('hidden'));
 document.getElementById('saveChangePass').addEventListener('click', () => { const np = document.getElementById('newVaultPass').value.trim(); if (np.length < 4) return toast('Password fupi sana'); vaultPass = np; localStorage.setItem('su_vault_pass', vaultPass); document.getElementById('modalChangePass').classList.add('hidden'); toast('Password imebadilishwa'); });

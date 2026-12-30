@@ -21,8 +21,8 @@
       <div class="splash-ring-inner"></div>
       <img src="logo.png" alt="SU" class="splash-logo" onerror="this.style.display='none'">
     </div>
-    <div class="splash-name">SUNGURA</div>
-    <div class="splash-tag">SU CALCULATOR · 2027</div>
+    <div class="splash-name">SU CALCULATOR</div>
+    <div class="splash-tag">2027 · PRECISION EDITION</div>
   </div>
 
   <!-- OLIVER ROMANTIC PAGE -->
@@ -53,6 +53,12 @@
     </div>
     <p class="oliver-quote" id="oliverQuote">You are the light of my world...</p>
     <button class="oliver-close" id="oliverClose">Close 💕</button>
+  </div>
+
+  <!-- MEDIA VIEWER (Vault Fullscreen) -->
+  <div id="mediaViewer" class="media-viewer hidden">
+    <button class="mv-close" id="mvClose"><i class="fa-solid fa-xmark"></i></button>
+    <div id="mvContent" class="mv-content"></div>
   </div>
 
   <!-- APP -->
@@ -89,7 +95,6 @@
           <circle cx="80" cy="60" r="90" fill="url(#sg1)" opacity="0.35" filter="url(#glow)"/>
           <circle cx="330" cy="160" r="110" fill="url(#sg2)" opacity="0.5" filter="url(#glow)"/>
           <path d="M0 180 Q 100 90 200 140 T 400 100 L 400 220 L 0 220 Z" fill="url(#sg1)" opacity="0.45"/>
-          <path d="M120 40 C180 20, 260 30, 280 80 C300 130, 220 150, 160 140 C100 130, 90 180, 150 200 C210 220, 290 210, 320 180" fill="none" stroke="url(#sg1)" stroke-width="14" stroke-linecap="round" filter="url(#glow)" opacity="0.9"/>
         </svg>
         <div class="hero-overlay">
           <span class="hero-badge">2027 EDITION</span>
@@ -109,28 +114,40 @@
           <div class="bc-info"><strong>Daily Budget</strong><span>Track spending</span></div>
           <i class="fa-solid fa-chevron-right bc-arrow"></i>
         </button>
-        <button class="bento-card bc-scan" data-view="view-scanner">
-          <div class="bc-icon"><i class="fa-solid fa-camera"></i></div>
-          <div class="bc-info"><strong>Scanner</strong><span>Read math text</span></div>
-          <i class="fa-solid fa-chevron-right bc-arrow"></i>
-        </button>
         <button class="bento-card bc-history" data-view="view-history">
           <div class="bc-icon"><i class="fa-solid fa-clock-rotate-left"></i></div>
           <div class="bc-info"><strong>History</strong><span id="homeHistoryPreview">No calculations</span></div>
           <i class="fa-solid fa-chevron-right bc-arrow"></i>
         </button>
+        <button class="bento-card bc-vault" id="homeVaultBtn">
+          <div class="bc-icon"><i class="fa-solid fa-shield-halved"></i></div>
+          <div class="bc-info"><strong>Protected</strong><span>Private area</span></div>
+          <i class="fa-solid fa-chevron-right bc-arrow"></i>
+        </button>
       </div>
 
-      <div class="stats-card">
-        <div class="stats-head"><span>WEEKLY ACTIVITY</span><i class="fa-solid fa-chart-simple"></i></div>
-        <div class="stats-body">
-          <div class="bar-wrap" id="barChart"></div>
-          <div class="ring-wrap">
-            <svg viewBox="0 0 100 100" class="ring-svg">
-              <circle cx="50" cy="50" r="40" class="ring-bg"/>
-              <circle cx="50" cy="50" r="40" class="ring-fg" id="ringFg"/>
+      <!-- TACTICAL RADAR PULSE (Replaces Weekly Activity) -->
+      <div class="radar-card">
+        <div class="radar-bg"></div>
+        <div class="radar-content">
+          <div class="radar-left">
+            <span class="radar-label">SYSTEM STATUS</span>
+            <strong class="radar-value" id="radarCount">0</strong>
+            <span class="radar-sub">Calculations tracked</span>
+          </div>
+          <div class="radar-visual">
+            <svg viewBox="0 0 100 100" class="radar-svg">
+              <defs>
+                <linearGradient id="radarGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#FF5500" stop-opacity="0.8"/>
+                  <stop offset="100%" stop-color="#FFC300" stop-opacity="0.1"/>
+                </linearGradient>
+              </defs>
+              <path d="M50 50 L50 5 A45 45 0 0 1 95 50 Z" fill="url(#radarGrad)" class="radar-sweep"/>
+              <circle cx="50" cy="50" r="45" class="radar-ring"/>
+              <circle cx="50" cy="50" r="30" class="radar-ring"/>
+              <circle cx="50" cy="50" r="15" class="radar-ring"/>
             </svg>
-            <div class="ring-label"><strong id="ringPercent">0%</strong><span>Used</span></div>
           </div>
         </div>
       </div>
@@ -185,27 +202,24 @@
           <button class="key k-sci multi" data-keys="tan,atan,tanh">tan</button>
           <button class="key k-sci multi" data-keys="log,10ˣ,log₂">log</button>
           <button class="key k-sci multi" data-keys="ln,eˣ,log₂">ln</button>
-
           <button class="key k-sci multi" data-keys="√,∛,ⁿ√">√</button>
           <button class="key k-sci multi" data-keys="x²,x³,xʸ">x²</button>
           <button class="key k-sci multi" data-keys="1/x,|x|,round">1/x</button>
           <button class="key k-sci multi" data-keys="π,τ,φ">π</button>
           <button class="key k-sci multi" data-keys="e,∞,i">e</button>
-
           <button class="key k-sci" data-act="angle" id="angleBtn">DEG</button>
           <button class="key k-sci multi" data-keys="MC,MR,MS">MC</button>
           <button class="key k-sci multi" data-keys="M+,M−,MV">M+</button>
           <button class="key k-sci" data-act="fact">n!</button>
           <button class="key k-sci" data-act="percent">%</button>
-
           <button class="key k-sci multi" data-keys="(,),[,]">(</button>
-          <button class="key k-sci multi" data-keys=", , , "> ,</button>
+          <button class="key k-sci multi" data-keys=" , , , "> ,</button>
           <button class="key k-sci multi" data-keys="ANS,LAST,RAND">ANS</button>
           <button class="key k-sci multi" data-keys="EXP,EE,MOD">EXP</button>
           <button class="key k-sci multi" data-keys="SIN⁻¹,COS⁻¹,TAN⁻¹">S⁻¹</button>
         </div>
 
-        <!-- INLINE SECRET KEYBOARD (REPLACES CALC KEYS) -->
+        <!-- INLINE SECRET KEYBOARD -->
         <div id="secretKeyboard" class="secret-kb-inline hidden">
           <div class="skb-header">
             <span id="skbDisplay">_</span>
@@ -325,21 +339,6 @@
       </div>
     </section>
 
-    <!-- SCANNER -->
-    <section id="view-scanner" class="view">
-      <div class="scanner-wrap">
-        <video id="camFeed" autoplay playsinline muted></video>
-        <canvas id="camCanvas" hidden></canvas>
-        <div class="scan-box"></div>
-        <div class="scan-info" id="scanInfo">Point at math text (e.g. 2+2=)</div>
-      </div>
-      <div class="scanner-actions">
-        <button class="btn-primary" id="scanBtn"><i class="fa-solid fa-camera"></i> Scan Now</button>
-        <button class="btn-ghost" id="scanToCalc" hidden>Open in Calculator →</button>
-      </div>
-      <div class="scan-output" id="scanOutput"></div>
-    </section>
-
     <!-- HISTORY -->
     <section id="view-history" class="view">
       <div class="history-header">
@@ -367,8 +366,8 @@
       <button class="bn-item" data-view="view-home"><i class="fa-solid fa-house"></i><span>Home</span></button>
       <button class="bn-item" data-view="view-budget"><i class="fa-solid fa-wallet"></i><span>Budget</span></button>
       <button class="bn-item bn-fab" data-view="view-calc"><div class="fab-circle"><i class="fa-solid fa-calculator"></i></div></button>
-      <button class="bn-item" data-view="view-scanner"><i class="fa-solid fa-camera"></i><span>Scan</span></button>
       <button class="bn-item" data-view="view-history"><i class="fa-solid fa-clock-rotate-left"></i><span>History</span></button>
+      <button class="bn-item" data-view="view-home"><i class="fa-solid fa-gear"></i><span>More</span></button>
     </nav>
   </div>
 
@@ -385,7 +384,7 @@
       <h3>Add Expense</h3>
       <input type="text" id="expenseName" placeholder="Item name" class="modal-input">
       <input type="number" id="expenseAmount" placeholder="Amount (TSh)" class="modal-input">
-      <label class="photo-upload-label"><i class="fa-solid fa-camera"></i> Add Photo (optional)<input type="file" id="expensePhoto" accept="image/*" hidden></label>
+      <label class="photo-upload-label" for="expensePhoto"><i class="fa-solid fa-camera"></i> Add Photo (Camera / Gallery)<input type="file" id="expensePhoto" accept="image/*" style="display:none;"></label>
       <div id="expensePhotoPreview" class="photo-preview"></div>
       <div class="modal-actions"><button class="btn-ghost" id="cancelExpense">Cancel</button><button class="btn-primary" id="saveExpense">Add</button></div>
     </div>

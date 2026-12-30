@@ -1,7 +1,7 @@
 {
   "name": "SU Calculator 2027",
-  "short_name": "SU Calc",
-  "description": "Precision Calculator + Daily Budget + Secret Vault + Romance",
+  "short_name": "SU Calculator",
+  "description": "Precision Calculator + Daily Budget + Secret Vault",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#050507",
